@@ -8,4 +8,4 @@ Cartão de bingo partilhado por dois telemóveis. Quem vê uma previsão acontec
 
 ## Publicar
 
-Na Cloudflare, em Workers & Pages, cria uma aplicação a partir deste repositório com o nome `bingo-pda-2027`. Cada alteração no ramo `main` é publicada sozinha.
+Na Cloudflare, em Workers & Pages, cria uma aplicação a partir deste repositório com o nome `bingo`. Cada alteração no ramo `main` é publicada sozinha.

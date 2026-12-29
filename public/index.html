@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0c3a22">
 <link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&display=swap">
@@ -86,10 +87,9 @@ textarea{min-height:220px;line-height:1.4}
 
 <dialog id="help" class="sheet" aria-labelledby="ht"><h2 id="ht">Convite e avisos</h2>
 <ol><li id="hinv">Manda o convite ao teu amigo. Quem tiver este link entra no jogo, por isso só a ele.<a id="hwa" class="btn wa" target="_blank" rel="noopener">Mandar por WhatsApp</a></li>
-<li>Põe o bingo no ecrã principal: no Safari, carrega em Partilhar e depois em «Adicionar ao ecrã principal». Abre em ecrã inteiro.</li>
-<li>Instala a app grátis ntfy, que é por onde chega o aviso com o ecrã bloqueado, e deixa-a mandar notificações.<a class="btn alt" href="https://apps.apple.com/app/id1625396347" target="_blank" rel="noopener">Abrir na App Store</a></li>
-<li>No ntfy, carrega no + e cola este código. É só teu, o do outro é diferente.<code id="hcode"></code><button type="button" id="hcopy" class="alt">Copiar o código</button></li>
-<li>Bloqueia o iPhone logo depois de carregares aqui. O aviso deve chegar em segundos.<button type="button" id="htest">Mandar um aviso de teste</button><p id="hmsg" role="status"></p></li></ol>
+<li>Põe o bingo no ecrã principal: no Safari, carrega em Partilhar e depois em «Adicionar ao ecrã principal». Abre em ecrã inteiro. Se lá te pedir um convite, cola o teu link.<button type="button" id="hcopy" class="alt">Copiar o meu link</button></li>
+<li>Abre o bingo pelo ícone novo, volta a este menu e liga os avisos. É preciso para chegarem com o ecrã bloqueado.<button type="button" id="hon">Ligar os avisos</button></li>
+<li>Carrega aqui e bloqueia logo o iPhone. O aviso deve chegar em segundos.<button type="button" id="htest" class="alt">Mandar um aviso de teste</button></li></ol><p id="hmsg" role="status"></p>
 <div class="acts"><button type="button" id="hx" class="alt">Fechar</button></div></dialog>
 
 <dialog id="cfg" class="sheet" aria-labelledby="st"><h2 id="st">Previsões e regras</h2><p>O que mudares aqui muda nos dois telemóveis.</p>
@@ -108,42 +108,40 @@ const pl=(n,s)=>n+' '+s+(n===1?'':'s');
 const hora=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const hid=s=>{let h=5381;for(const c of s.toLowerCase())h=(h*33^c.codePointAt(0))>>>0;return 'c'+h.toString(36)};
 const EX=["Alguém parte um copo", "Perguntam quanto falta para a meia-noite", "Alguém reclama das regras", "Selfie com toda a gente", "Alguém adormece no sofá", "Alguém perde o telemóvel", "Falham as 12 passas", "Aparece um vizinho", "Acaba o gelo", "A mesma música três vezes", "Alguém chora no brinde", "Cai comida no chão", "Ligam à família à meia-noite", "Alguém dança em cima de algo", "Brindam antes do tempo", "Alguém diz “para o ano é que é”"];
-const NTFY=window.NTFY||'https://ntfy.sh/';
 let me,cfg,marks={},players={},acks={},open=null,cur=null,late=false,dead='',armed=false;
-// ---- dados: cada documento tem uma revisão, ganha a maior; tudo o que sai daqui para o ntfy vai cifrado
-let game=ls.get('game',null),store={},dirty={},push=[],T=null,es=null,lastId='',busy=false,again=false,parts={},synced=false,had={};
-const save_=()=>{ls.set('s-'+game.j,store);ls.set('d-'+game.j,dirty);ls.set('p-'+game.j,push)};
+// ---- dados: cada documento tem uma revisão, ganha a maior; previsões e nomes saem daqui cifrados
+let game=ls.get('game',null),store={},dirty={},T=null,ws=null,vapid='',busy=false,again=false,synced=false,had={};
+const save_=()=>{ls.set('s-'+game.j,store);ls.set('d-'+game.j,dirty)};
 const enc=new TextEncoder(),b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 const word=u=>[...u.slice(0,12)].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
-async function keys(j){const t=async x=>word(await sha(j+x));return{sync:'bingo-s-'+await t('|s')+await t('|s2'),p1:'bingo-'+await t('|p1'),p2:'bingo-'+await t('|p2'),key:await crypto.subtle.importKey('raw',await sha(j+'|k'),'AES-GCM',false,['encrypt','decrypt'])}}
-const wins=(p,a,b)=>{if(!b)return true;if(a.r!==b.r)return a.r>b.r;const x=JSON.stringify(a.d),y=JSON.stringify(b.d);if(x===y)return false;if(p.startsWith('marks/')&&a.d&&b.d&&a.d.at!==b.d.at)return a.d.at<b.d.at;return x>y};
+async function keys(j){const t=async x=>word(await sha(j+x));return{room:await t('|s')+await t('|s2'),key:await crypto.subtle.importKey('raw',await sha(j+'|k'),'AES-GCM',false,['encrypt','decrypt'])}}
 function derive(){const sub=n=>Object.fromEntries(Object.entries(store).filter(([k,v])=>k.startsWith(n+'/')&&v.d).map(([k,v])=>[k.slice(n.length+1),v.d]));
   cfg=store['game/config']?.d;marks=sub('marks');players=sub('players');acks=Object.fromEntries(Object.entries(sub('acks')).map(([k,v])=>[k,v.seen]))}
 function put(p,d){store[p]={r:(store[p]?.r||0)+1,d};dirty[p]=1;save_();derive();render();sync()}
-function take(o){let ch=false;for(const[p,v]of Object.entries(o||{})){if(!/^(game|marks|players|acks)\/[\w-]+$/.test(p)||typeof v?.r!=='number')continue;if(!had[p]||wins(p,v,had[p]))had[p]=v;if(wins(p,v,store[p])){store[p]=v;delete dirty[p];ch=true}}return ch}
-async function read(m){ // mensagem: id.parte.total.texto
-  const x=/^(\w+)\.(\d+)\.(\d+)\.([\w-]+)$/.exec(m.message||'');if(m.id)lastId=m.id;if(!x)return false;
-  const q=parts[x[1]]||(parts[x[1]]=[]);q[+x[2]]=x[4];if(q.filter(Boolean).length<+x[3])return false;delete parts[x[1]];
-  try{const u=ub(q.join('')),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},T.key,u.slice(12));return take(JSON.parse(new TextDecoder().decode(d)))}catch{return false}}
-const post=async(topic,body,q='')=>{const r=await fetch(NTFY+topic+q,{method:'POST',body});if(!r.ok)throw Error(r.status)};
-async function send(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},T.key,enc.encode(JSON.stringify(o)))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);
-  const s=b64(u),id=word(crypto.getRandomValues(new Uint8Array(12))),n=Math.ceil(s.length/3500);for(let i=0;i<n;i++)await post(T.sync,[id,i,n,s.slice(i*3500,i*3500+3500)].join('.'))}
+const api=async(op,body)=>{const r=await fetch('api/'+T.room+'/'+op,body?{method:'POST',body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()};
+async function seal(p,d){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},T.key,enc.encode(JSON.stringify({p,d})))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)}
+// em empate vale o que já está no servidor: foi quem chegou primeiro
+async function take(docs){let ch=false;for(const x of docs||[]){try{
+  const u=ub(x.c),{p,d}=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},T.key,u.slice(12)))),o=store[p];
+  if(!/^(game|marks|players|acks)\/[\w-]+$/.test(p))continue;had[p]=Math.max(had[p]||0,x.r);
+  if(!o||x.r>o.r||(x.r===o.r&&JSON.stringify(o.d)!==JSON.stringify(d))){store[p]={r:x.r,d};delete dirty[p];ch=true}}catch{}}
+  if(ch){save_();derive();render()}}
 async function sync(){
   if(!T)return;if(busy){again=true;return}busy=true;
   try{do{again=false;
-    const r=await fetch(NTFY+T.sync+'/json?poll=1&since='+(lastId||'all'),{cache:'no-store'});if(!r.ok)throw Error(r.status);
-    let ch=false;for(const l of (await r.text()).split('\n'))if(l.trim()){const m=JSON.parse(l);if(m.event==='message')ch=await read(m)||ch}
-    // o ntfy guarda 12 horas: o que já lá não estiver volta a ser enviado
-    if(!synced)for(const[p,v]of Object.entries(store))if(!had[p]||wins(p,v,had[p]))dirty[p]=1;
-    synced=true;late=false;if(ch){save_();derive();render()}
+    const s=await api('state');vapid=s.vapid;await take(s.docs);
+    if(!synced)for(const p in store)if((had[p]||0)<store[p].r)dirty[p]=1;
+    synced=true;late=false;
     const ks=Object.keys(dirty);
-    if(ks.length){const o=Object.fromEntries(ks.map(k=>[k,store[k]]));await send(o);for(const k of ks){had[k]=o[k];if(store[k]===o[k])delete dirty[k]}save_()}
-    while(push.length){const x=push[0],m=marks[x.k];if(m&&m.by===me&&m.at===x.at){const c=x.k.slice(x.k.indexOf('_')+1),w=what(c,closed());await post(T[me==='p1'?'p2':'p1'],'Às '+hora(m.at)+'. Abre o bingo para veres porquê.','?title='+encodeURIComponent('Bebe '+w+'!')+'&priority=5&tags=beers&click='+encodeURIComponent(location.origin+location.pathname))}push.shift();save_()}
+    if(ks.length){const o={},docs=[];for(const p of ks){const v=o[p]=store[p],x={k:word(await sha(game.j+'|d|'+p)),r:v.r,c:await seal(p,v.d)};
+        if(p.startsWith('marks/')&&v.d?.by===me)x.push={to:me==='p1'?'p2':'p1',title:'Bebe '+what(p.slice(p.indexOf('_')+1),closed())+'!',body:'Às '+hora(v.d.at)+'. Abre o bingo para veres porquê.'};docs.push(x)}
+      for(let i=0;i<docs.length;i+=40){const r=await api('docs',{docs:docs.slice(i,i+40)});await take(r.stale)}
+      for(const p of ks){had[p]=Math.max(had[p]||0,o[p].r);if(store[p]===o[p])delete dirty[p]}save_()}
   }while(again)}catch(e){late=true;again=false}
   busy=false;render();
 }
-function listen(){es?.close();es=new EventSource(NTFY+T.sync+'/sse?since='+(lastId||'all'));es.onmessage=async e=>{try{if(await read(JSON.parse(e.data))){save_();derive();render()}}catch{}}}
+function listen(){if(ws){ws.onclose=null;ws.close()}const w=ws=new WebSocket(new URL('api/'+T.room+'/ws',location.href.split('#')[0]).href.replace(/^http/,'ws'));w.onmessage=e=>{if(e.data!=='pong')take(JSON.parse(e.data).docs)};w.onclose=()=>{if(ws===w)ws=null}}
 const key=c=>cfg.night+'_'+c;
 
 // ---- estado derivado
@@ -206,9 +204,9 @@ function drawCell(){
   else txt('ci',nm(m.by)+' marcou às '+hora(m.at)+'. Tu bebes '+w+'.');
 }
 $('cell').addEventListener('close',()=>open=null);$('cx').onclick=()=>$('cell').close();
-$('cmark').onclick=()=>{const k=key(open);if(!marks[k]){const at=Date.now();push.push({k,at});put('marks/'+k,{by:me,at})}};
+$('cmark').onclick=()=>{const k=key(open);if(!marks[k]){const at=Date.now();put('marks/'+k,{by:me,at})}};
 $('cun').onclick=()=>{if(!armed){armed=true;txt('cun','Tirar mesmo? Carrega outra vez');return}armed=false;put('marks/'+key(open),null);$('cell').close()};
-setInterval(()=>{if(!T||document.hidden)return;if(es?.readyState===2)listen();if(Object.keys(dirty).length||push.length||late||es?.readyState!==1)sync()},10000);
+setInterval(()=>{if(!T||document.hidden)return;if(!ws){listen();sync()}else{if(ws.readyState===1)ws.send('ping');if(Object.keys(dirty).length||late)sync()}},8000);
 const wake=()=>{if(T&&!document.hidden){listen();sync()}};addEventListener('online',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});document.addEventListener('visibilitychange',wake);
 
 // ---- aviso
@@ -226,10 +224,18 @@ $('wf').onsubmit=async e=>{e.preventDefault();const name=$('wn').value.trim();if
 
 // ---- convite e avisos
 const url=p=>location.origin+location.pathname+'#j='+game.j+'&p='+p;
-function help(){show('hinv',me==='p1');txt('hcode',T[me]);txt('hmsg','');$('hwa').href='https://wa.me/?text='+encodeURIComponent('Entra no nosso bingo da passagem de ano: '+url(2));$('help').showModal()}
+function help(){show('hinv',me==='p1');txt('hmsg','');txt('hon',ligado()?'Avisos ligados':'Ligar os avisos');$('hwa').href='https://wa.me/?text='+encodeURIComponent('Entra no nosso bingo da passagem de ano: '+url(2));$('help').showModal()}
 $('helpb').onclick=help;$('hx').onclick=()=>$('help').close();
-$('hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(T[me]);txt('hcopy','Copiado')}catch{txt('hcopy','Carrega no código e copia')}};
-$('htest').onclick=async()=>{txt('hmsg','A enviar…');try{await post(T[me],'Se leste isto com o ecrã bloqueado, está tudo pronto.','?title='+encodeURIComponent('Teste do bingo')+'&priority=5&tags=beers');txt('hmsg','Enviado. Se não chegar, confirma o código e as notificações do ntfy.')}catch{txt('hmsg','Não consegui enviar. Vê a rede e tenta outra vez.')}};
+$('hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(url(me[1]));txt('hcopy','Copiado. Não o mandes a ninguém')}catch{txt('hmsg','Copia o link da barra do Safari.')}};
+const ligado=()=>ls.get('sub',null)===game.j+me&&window.Notification?.permission==='granted';
+async function subscribe(){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(s&&b64(new Uint8Array(s.options.applicationServerKey||[]))!==vapid){await s.unsubscribe();s=null}
+  s??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub(vapid)});await api('sub',{seat:me,sub:s.toJSON()});ls.set('sub',game.j+me)}
+$('hon').onclick=async()=>{
+  if(!window.Notification||!('PushManager'in window)){txt('hmsg','Aqui não dá. Abre o bingo pelo ícone do ecrã principal e carrega outra vez.');return}
+  if(await Notification.requestPermission()!=='granted'){txt('hmsg','O iPhone não deixou. Liga em Definições, Notificações, Bingo.');return}
+  txt('hmsg','A ligar…');try{if(!vapid)vapid=(await api('state')).vapid;await subscribe();txt('hon','Avisos ligados');txt('hmsg','Avisos ligados. Faz agora o teste.')}catch(e){txt('hmsg','Não consegui ligar. Vê a rede e tenta outra vez.')}};
+$('htest').onclick=async()=>{txt('hmsg','A enviar…');try{const r=await api('test',{seat:me});txt('hmsg',r.sent?'Enviado.':'Ainda não há avisos ligados neste jogo para ti.')}catch{txt('hmsg','Não consegui enviar. Vê a rede e tenta outra vez.')}};
 
 // ---- previsões e regras
 const parse=()=>{const s=new Set(),r=[];for(const l of $('sl').value.split('\n')){const t=l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim().slice(0,90),id=hid(t);if(t&&!s.has(id)){s.add(id);r.push({id,t})}}return r};
@@ -244,9 +250,10 @@ $('sf').onsubmit=e=>{e.preventDefault();const items=parse(),size=+$('sz').value;
 $('sr').onclick=()=>{if($('sr').textContent!=='Apagar mesmo? Carrega outra vez'){txt('sr','Apagar mesmo? Carrega outra vez');return}save({...cfg,items:cfg.items.map(x=>({...x})),night:'n'+Date.now().toString(36)})};
 
 // ---- arranque
-async function enter(g){game=g;ls.set('game',g);history.replaceState(null,'',url(g.p[1]));me=g.p;store=ls.get('s-'+g.j,{});dirty=ls.get('d-'+g.j,{});push=ls.get('p-'+g.j,[]);T=await keys(g.j);derive();render();listen();sync()}
+async function enter(g){game=g;ls.set('game',g);history.replaceState(null,'',url(g.p[1]));me=g.p;store=ls.get('s-'+g.j,{});dirty=ls.get('d-'+g.j,{});T=await keys(g.j);derive();render();listen();sync()}
 (async()=>{
   if(!window.crypto?.subtle){dead='Abre o bingo pelo link https, no Safari.';status();return}
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
   const g=invite(location.hash)||game;game=null;if(g)await enter(g);
   show('wj',!game);render();if(!players[me])$('who').showModal();
 })();

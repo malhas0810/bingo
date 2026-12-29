@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Bingo da PDA</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bingo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c3a22">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{background:#0a331e}
+body{margin:0;color-scheme:light;background:repeating-linear-gradient(180deg,#0c3a22 0 84px,#0a331e 84px 168px);color:#fff;font:600 18px/1.3 'Saira Condensed','Arial Narrow',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-weight:800;line-height:1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;border-radius:10px;min-height:54px;padding:10px 16px;font-size:21px;font-weight:800;line-height:1.1;background:#ffd60a;color:#15120a;display:flex;align-items:center;justify-content:center;width:100%;text-align:center;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:520px;min-height:100%;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:13px}
+h1{font-size:44px;text-align:center}
+#score{background:#0b0d0c;border-radius:10px;padding:12px 15px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+#score span{display:block;font-size:21px;font-weight:700;line-height:1.1;overflow-wrap:break-word}
+#g1,#g2{font-size:17px;font-weight:600;line-height:1.15;color:#d3dbd6;margin-top:2px}
+#score div:last-child{text-align:right}
+#tally{font-size:clamp(44px,15vw,58px);color:#ffd60a;white-space:nowrap}
+#note{background:#0b0d0c;border-radius:10px;padding:10px 15px;text-align:center}
+#grid{display:grid;border:3px solid #fff}
+#grid button{border-radius:0;border:1px solid rgba(255,255,255,.55);background:none;color:#fff;min-height:118px;padding:4px;font-size:17px;font-weight:600;line-height:1.08;hyphens:auto;overflow-wrap:break-word;align-items:stretch}
+#grid i{font-style:normal;flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 2px}
+#grid .m i{justify-content:space-between;border-radius:7px;box-shadow:0 4px 0 rgba(0,0,0,.4);padding:5px 3px;font-size:15.5px;font-weight:700;line-height:1.03;transform:rotate(-2.5deg)}
+#grid .m:nth-child(even) i{transform:rotate(2deg)}
+#grid .eu i{background:#ffd60a;color:#15120a}#grid .ele i{background:#d3121f;color:#fff}
+#grid b{font-size:22px;font-weight:800;line-height:1}
+#grid .line{background:#fff3}
+#grid.s5 button{min-height:104px;font-size:15px;padding:2px}#grid.s5 .m i{font-size:14px;padding:4px 1px}#grid.s5 b{font-size:19px}#grid.s3 button{min-height:138px;font-size:21px}#grid.s3 .m i{font-size:20px}#grid.s3 b{font-size:28px}
+#key{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+#key span{display:flex;align-items:center;gap:8px}#key span::before{content:"";width:16px;height:23px;border-radius:3px;background:var(--c)}
+#two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}#two button{background:#0b0d0c;color:#fff;font-size:19px}
+ol{margin:12px 0 0;padding-left:24px}li{margin-top:14px}li .btn,li button{margin-top:8px}code{display:block;background:#23482f;border-radius:10px;padding:10px 12px;margin-top:8px;font:700 18px/1.3 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+dialog{border:0;padding:0;color:#fff;background:#0b1f13;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.sheet{width:100%;max-width:520px;margin:auto auto 0;border-radius:18px 18px 0 0;padding:24px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sheet h2{font-size:34px;overflow-wrap:break-word}.sheet p{margin:10px 0 0}
+.sheet .acts{display:grid;gap:10px;margin-top:20px}
+.alt{background:#23482f;color:#fff}.wa{background:#fff;color:#0b1f13}
+#alert{width:100%;height:100%;background:repeating-linear-gradient(180deg,#0c3a22 0 84px,#0a331e 84px 168px);text-align:center}
+#alert[open]{display:flex;flex-direction:column;align-items:center;padding:calc(30px + env(safe-area-inset-top,0px)) 22px calc(22px + env(safe-area-inset-bottom,0px));overflow:auto}
+#alert>*{flex:none;max-width:476px}
+#blob{width:min(74vw,36vh,300px);height:min(78vw,38vh,318px);background:#d3121f;border-radius:18px;transform:rotate(-4deg);box-shadow:0 12px 0 rgba(0,0,0,.42);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#blob h2{font-size:min(35vw,17vh,138px);line-height:.86}#agol{font-size:min(16.5vw,8vh,66px);margin-top:.12em}
+#awhat{font-size:27px;font-weight:800;line-height:1.1;margin:30px 0 0;overflow-wrap:break-word;width:100%}#awho{font-size:20px;margin-top:3px}
+#apen{position:relative;width:min(100%,48vh,342px);margin-top:14px}#apen svg{display:block;width:100%;height:auto}
+#apen div{position:absolute;left:0;right:0;top:9%;height:52%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#apn{font-size:min(14vw,6.6vh,54px);font-weight:800;line-height:1;color:#ffd60a}#apt{font-size:19px;font-weight:700;margin-top:4px}
+#aok{margin-top:auto}#aleft{margin:12px 0}
+label{display:block;font-weight:700;margin-top:16px}
+input,textarea,select{display:block;width:100%;margin-top:6px;border:2px solid #7fa38b;border-radius:10px;background:#fff;color:#15120a;padding:10px 12px;font-weight:600;font-size:18px;min-height:50px}
+textarea{min-height:220px;line-height:1.4}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.err{color:#ffd60a;font-weight:700}
+@media(prefers-reduced-motion:no-preference){#alert[open] #blob{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-60px) rotate(9deg)}}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Bingo da PDA</h1>
+<div id="score" hidden><div><span id="n1"></span><div id="g1"></div></div><div id="tally" class="big"></div><div><span id="n2"></span><div id="g2"></div></div></div>
+<div id="note" role="status">A abrir o cartão…</div>
+<div id="paper" hidden><div id="grid"></div></div>
+<div id="key" hidden><span style="--c:#ffd60a">Marcaste tu</span><div id="count"></div><span style="--c:#d3121f" id="k2"></span></div>
+<div id="two" hidden><button id="cfgb">Previsões e regras</button><button id="helpb">Convite e avisos</button></div>
+</main>
+
+<dialog id="cell" class="sheet" aria-labelledby="ct"><h2 id="ct"></h2><p id="ci"></p>
+<div class="acts"><button id="cmark">Aconteceu agora</button><a id="cwa" class="btn wa" target="_blank" rel="noopener">Avisar também no WhatsApp</a><button id="cun" class="alt">Tirar a marca</button><button id="cx" class="alt">Fechar</button></div></dialog>
+
+<dialog id="who" class="sheet" aria-labelledby="wt"><h2 id="wt">Quem és tu?</h2><p>É o nome que aparece no telemóvel do outro.</p>
+<form id="wf"><div id="wj"><label for="wl">Tens um convite? Cola aqui o link</label><input id="wl" autocomplete="off" placeholder="Deixa vazio para criares um jogo novo"></div><label for="wn">O teu nome</label><input id="wn" maxlength="16" autocomplete="off" required><p id="we" class="err" hidden></p><div class="acts"><button>Entrar no jogo</button></div></form></dialog>
+
+<dialog id="help" class="sheet" aria-labelledby="ht"><h2 id="ht">Convite e avisos</h2>
+<ol><li id="hinv">Manda o convite ao teu amigo. Quem tiver este link entra no jogo, por isso só a ele.<a id="hwa" class="btn wa" target="_blank" rel="noopener">Mandar por WhatsApp</a></li>
+<li>Põe o bingo no ecrã principal: no Safari, carrega em Partilhar e depois em «Adicionar ao ecrã principal». Abre em ecrã inteiro.</li>
+<li>Instala a app grátis ntfy, que é por onde chega o aviso com o ecrã bloqueado, e deixa-a mandar notificações.<a class="btn alt" href="https://apps.apple.com/app/id1625396347" target="_blank" rel="noopener">Abrir na App Store</a></li>
+<li>No ntfy, carrega no + e cola este código. É só teu, o do outro é diferente.<code id="hcode"></code><button type="button" id="hcopy" class="alt">Copiar o código</button></li>
+<li>Bloqueia o iPhone logo depois de carregares aqui. O aviso deve chegar em segundos.<button type="button" id="htest">Mandar um aviso de teste</button><p id="hmsg" role="status"></p></li></ol>
+<div class="acts"><button type="button" id="hx" class="alt">Fechar</button></div></dialog>
+
+<dialog id="cfg" class="sheet" aria-labelledby="st"><h2 id="st">Previsões e regras</h2><p>O que mudares aqui muda nos dois telemóveis.</p>
+<form id="sf"><div class="three"><label for="sg">Goles por casa<input id="sg" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sp">Penáltis por linha<input id="sp" type="number" inputmode="numeric" min="0" max="10" required></label><label for="sz">Tamanho<select id="sz"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label></div>
+<label for="sl">Previsões, uma por linha</label><textarea id="sl" spellcheck="true"></textarea><p id="sc"></p>
+<p id="se" class="err" hidden></p>
+<div class="acts"><button>Guardar</button><button type="button" id="sh" class="alt">Baralhar a ordem</button><button type="button" id="sr" class="alt">Apagar todas as marcas</button><button type="button" id="sx" class="alt">Fechar</button></div></form></dialog>
+
+<dialog id="alert" aria-labelledby="ab"><div id="blob"><h2 id="ab">Bebe</h2><div id="agol" class="big"></div></div><p id="awhat"></p><div id="awho"></div><div id="apen"><svg viewBox="0 0 342 236" aria-hidden="true"><g stroke="#fff" stroke-opacity=".35" stroke-width="1.500"><path d="M30 14V150"/><path d="M50 14V150"/><path d="M70 14V150"/><path d="M90 14V150"/><path d="M110 14V150"/><path d="M130 14V150"/><path d="M150 14V150"/><path d="M170 14V150"/><path d="M190 14V150"/><path d="M210 14V150"/><path d="M230 14V150"/><path d="M250 14V150"/><path d="M270 14V150"/><path d="M290 14V150"/><path d="M310 14V150"/><path d="M18 30H324"/><path d="M18 50H324"/><path d="M18 70H324"/><path d="M18 90H324"/><path d="M18 110H324"/><path d="M18 130H324"/></g><path d="M14 154V12H328V154" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M0 154H342" stroke="#fff" stroke-width="4"/><ellipse cx="171" cy="228" rx="30" ry="6" fill="#06170e"/><circle cx="171" cy="199" r="29" fill="#fff"/><path d="M171 185l13 9.500-5 15.500h-16l-5-15.500z" fill="#111"/><path d="M171 170v15M184 194.500l14-5M179 210l9 13M163 210l-9 13M158 194.500l-14-5" stroke="#111" stroke-width="3"/></svg><div><span id="apn"></span><span id="apt"></span></div></div><p id="aleft"></p><button id="aok">Já bebi</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),txt=(i,t)=>$(i).textContent=t,show=(i,b)=>$(i).hidden=!b;
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('bingo-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bingo-'+k,JSON.stringify(v))}catch{}}};
+const pl=(n,s)=>n+' '+s+(n===1?'':'s');
+const hora=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const hid=s=>{let h=5381;for(const c of s.toLowerCase())h=(h*33^c.codePointAt(0))>>>0;return 'c'+h.toString(36)};
+const EX=["Alguém parte um copo", "Perguntam quanto falta para a meia-noite", "Alguém reclama das regras", "Selfie com toda a gente", "Alguém adormece no sofá", "Alguém perde o telemóvel", "Falham as 12 passas", "Aparece um vizinho", "Acaba o gelo", "A mesma música três vezes", "Alguém chora no brinde", "Cai comida no chão", "Ligam à família à meia-noite", "Alguém dança em cima de algo", "Brindam antes do tempo", "Alguém diz “para o ano é que é”"];
+const NTFY=window.NTFY||'https://ntfy.sh/';
+let me,cfg,marks={},players={},acks={},open=null,cur=null,late=false,dead='',armed=false;
+// ---- dados: cada documento tem uma revisão, ganha a maior; tudo o que sai daqui para o ntfy vai cifrado
+let game=ls.get('game',null),store={},dirty={},push=[],T=null,es=null,lastId='',busy=false,again=false,parts={},synced=false,had={};
+const save_=()=>{ls.set('s-'+game.j,store);ls.set('d-'+game.j,dirty);ls.set('p-'+game.j,push)};
+const enc=new TextEncoder(),b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const word=u=>[...u.slice(0,12)].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
+async function keys(j){const t=async x=>word(await sha(j+x));return{sync:'bingo-s-'+await t('|s')+await t('|s2'),p1:'bingo-'+await t('|p1'),p2:'bingo-'+await t('|p2'),key:await crypto.subtle.importKey('raw',await sha(j+'|k'),'AES-GCM',false,['encrypt','decrypt'])}}
+const wins=(p,a,b)=>{if(!b)return true;if(a.r!==b.r)return a.r>b.r;const x=JSON.stringify(a.d),y=JSON.stringify(b.d);if(x===y)return false;if(p.startsWith('marks/')&&a.d&&b.d&&a.d.at!==b.d.at)return a.d.at<b.d.at;return x>y};
+function derive(){const sub=n=>Object.fromEntries(Object.entries(store).filter(([k,v])=>k.startsWith(n+'/')&&v.d).map(([k,v])=>[k.slice(n.length+1),v.d]));
+  cfg=store['game/config']?.d;marks=sub('marks');players=sub('players');acks=Object.fromEntries(Object.entries(sub('acks')).map(([k,v])=>[k,v.seen]))}
+function put(p,d){store[p]={r:(store[p]?.r||0)+1,d};dirty[p]=1;save_();derive();render();sync()}
+function take(o){let ch=false;for(const[p,v]of Object.entries(o||{})){if(!/^(game|marks|players|acks)\/[\w-]+$/.test(p)||typeof v?.r!=='number')continue;if(!had[p]||wins(p,v,had[p]))had[p]=v;if(wins(p,v,store[p])){store[p]=v;delete dirty[p];ch=true}}return ch}
+async function read(m){ // mensagem: id.parte.total.texto
+  const x=/^(\w+)\.(\d+)\.(\d+)\.([\w-]+)$/.exec(m.message||'');if(m.id)lastId=m.id;if(!x)return false;
+  const q=parts[x[1]]||(parts[x[1]]=[]);q[+x[2]]=x[4];if(q.filter(Boolean).length<+x[3])return false;delete parts[x[1]];
+  try{const u=ub(q.join('')),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},T.key,u.slice(12));return take(JSON.parse(new TextDecoder().decode(d)))}catch{return false}}
+const post=async(topic,body,q='')=>{const r=await fetch(NTFY+topic+q,{method:'POST',body});if(!r.ok)throw Error(r.status)};
+async function send(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},T.key,enc.encode(JSON.stringify(o)))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);
+  const s=b64(u),id=word(crypto.getRandomValues(new Uint8Array(12))),n=Math.ceil(s.length/3500);for(let i=0;i<n;i++)await post(T.sync,[id,i,n,s.slice(i*3500,i*3500+3500)].join('.'))}
+async function sync(){
+  if(!T)return;if(busy){again=true;return}busy=true;
+  try{do{again=false;
+    const r=await fetch(NTFY+T.sync+'/json?poll=1&since='+(lastId||'all'),{cache:'no-store'});if(!r.ok)throw Error(r.status);
+    let ch=false;for(const l of (await r.text()).split('\n'))if(l.trim()){const m=JSON.parse(l);if(m.event==='message')ch=await read(m)||ch}
+    // o ntfy guarda 12 horas: o que já lá não estiver volta a ser enviado
+    if(!synced)for(const[p,v]of Object.entries(store))if(!had[p]||wins(p,v,had[p]))dirty[p]=1;
+    synced=true;late=false;if(ch){save_();derive();render()}
+    const ks=Object.keys(dirty);
+    if(ks.length){const o=Object.fromEntries(ks.map(k=>[k,store[k]]));await send(o);for(const k of ks){had[k]=o[k];if(store[k]===o[k])delete dirty[k]}save_()}
+    while(push.length){const x=push[0],m=marks[x.k];if(m&&m.by===me&&m.at===x.at){const c=x.k.slice(x.k.indexOf('_')+1),w=what(c,closed());await post(T[me==='p1'?'p2':'p1'],'Às '+hora(m.at)+'. Abre o bingo para veres porquê.','?title='+encodeURIComponent('Bebe '+w+'!')+'&priority=5&tags=beers&click='+encodeURIComponent(location.origin+location.pathname))}push.shift();save_()}
+  }while(again)}catch(e){late=true;again=false}
+  busy=false;render();
+}
+function listen(){es?.close();es=new EventSource(NTFY+T.sync+'/sse?since='+(lastId||'all'));es.onmessage=async e=>{try{if(await read(JSON.parse(e.data))){save_();derive();render()}}catch{}}}
+const key=c=>cfg.night+'_'+c;
+
+// ---- estado derivado
+const mk=c=>marks[key(c)]?{...marks[key(c)],wait:!!dirty['marks/'+key(c)]}:null;
+const cards=()=>cfg.items.slice(0,cfg.size**2);
+const lines=()=>{const n=cfg.size,r=[...Array(n).keys()],L=[];for(const a of r){L.push(r.map(b=>a*n+b));L.push(r.map(b=>b*n+a))}L.push(r.map(a=>a*n+a),r.map(a=>a*n+n-1-a));return L};
+// uma linha pertence a quem marcou a última casa dela
+const closed=()=>{const it=cards(),res={};for(const L of lines()){const ms=L.map(i=>({c:it[i].id,m:mk(it[i].id)}));if(ms.some(x=>!x.m))continue;ms.sort((a,b)=>a.m.at-b.m.at||(a.c<b.c?-1:1));const c=ms.at(-1).c;(res[c]=res[c]||[]).push(L)}return res};
+const pen=(cl,c)=>(cl[c]?.length||0)*cfg.pen;
+const other=()=>Object.entries(players).filter(([i])=>i!==me).sort((a,b)=>b[1].at-a[1].at)[0];
+const nm=i=>players[i]?.name||'O outro';
+const seen=(who,c,m)=>acks[who]?.[key(c)]===m.at;
+const what=(c,cl)=>[cfg.goles&&pl(cfg.goles,'gole'),pen(cl,c)&&(p=>p===1?'1 penálti':p+' penáltis')(pen(cl,c))].filter(Boolean).join(' e ')||'desta vez nada';
+
+function status(){
+  let t=dead;
+  if(!t&&late)t=Object.keys(dirty).length?'Sem rede: há coisas por enviar. Seguem sozinhas quando a rede voltar.':'Sem ligação. O cartão pode estar desatualizado.';
+  if(!t&&!cfg)t=me?'À espera do cartão…':'';
+  if(!t&&cfg?.prov)t='Previsões de exemplo. Falta meter a vossa lista.';
+  txt('note',t);show('note',!!t);
+}
+function render(){
+  if($('who').open&&game&&players[me])$('who').close();status();const ok=!!cfg;
+  show('paper',ok);show('score',ok);show('key',ok);show('title',!ok);show('two',ok);if(!ok)return;
+  const it=cards(),cl=closed(),inl=new Set(Object.values(cl).flat(2)),g=$('grid');
+  g.className='s'+cfg.size;g.style.gridTemplateColumns=`repeat(${cfg.size},minmax(0,1fr))`;
+  while(g.children.length>it.length)g.lastChild.remove();
+  while(g.children.length<it.length){const b=document.createElement('button');const i=document.createElement('i');i.append(document.createElement('span'),document.createElement('b'));b.append(i);b.onclick=()=>openCell(b.dataset.c);g.append(b)}
+  it.forEach((x,i)=>{const b=g.children[i],m=mk(x.id);b.dataset.c=x.id;b.className=(m?'m '+(m.by===me?'eu':'ele'):'')+(inl.has(i)?' line':'');const[s,k]=b.firstChild.children;s.textContent=x.t;k.textContent=m?hora(m.at):'';k.hidden=!m;b.setAttribute('aria-label',x.t+(m?', marcada por '+(m.by===me?'ti':nm(m.by))+' às '+hora(m.at):', por marcar'))});
+  const n=it.map(x=>mk(x.id)).filter(Boolean),a=n.filter(m=>m.by===me).length;txt('count',n.length+' de '+it.length);txt('tally',a+' : '+(n.length-a));
+  const o=other(),tot=who=>{let g=0,p=0;for(const x of it){const m=mk(x.id);if(m&&m.by!==who&&seen(who,x.id,m)){g+=cfg.goles;p+=pen(cl,x.id)}}return pl(g,'gole')+(p?' e '+(p===1?'1 penálti':p+' penáltis'):'')};
+  txt('n1','Tu');txt('g1',tot(me));txt('n2',o?o[1].name:'O outro');txt('g2',o?tot(o[0]):'Ainda não entrou');txt('k2','Marcou '+(o?o[1].name:'o outro'));
+  if(open)drawCell();
+  nextAlert(cl);
+}
+function nextAlert(cl){
+  if(!me||!cfg||!players[me])return;
+  const q=cards().map(x=>({x,m:mk(x.id)})).filter(({x,m})=>m&&!m.wait&&m.by!==me&&!seen(me,x.id,m)).sort((a,b)=>a.m.at-b.m.at),d=$('alert');
+  if(!q.length){cur=null;if(d.open)d.close();return}
+  const {x,m}=q[0],p=pen(cl,x.id),n=cl[x.id]?.length||0;
+  txt('awho',nm(m.by)+' marcou às '+hora(m.at));txt('awhat',x.t);txt('agol',cfg.goles?pl(cfg.goles,'gole'):'');
+  show('apen',p>0);txt('apn','+ '+(p===1?'1 penálti':p+' penáltis'));txt('apt',n>1?'Fechou '+n+' linhas de uma vez':'Fechou uma linha do cartão');
+  txt('aleft',q.length>1?'Ainda tens mais '+(q.length-1)+' depois deste':'');
+  const k=key(x.id)+m.at;if(cur?.k!==k){cur={k,c:x.id,m};if(!d.open)d.showModal();beep()}
+}
+let ac;const beep=()=>{try{navigator.vibrate?.([200,80,200])}catch{}if(!ac||ac.state!=='running')return;[0,.18,.36].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[660,660,990][i];g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.14)})};
+addEventListener('pointerup',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}});
+
+// ---- casa
+function openCell(c){open=c;txt('cun','Tirar a marca');armed=false;drawCell();$('cell').showModal()}
+function drawCell(){
+  const x=cards().find(x=>x.id===open);if(!x){$('cell').close();return}
+  const m=mk(open),cl=closed(),o=other(),on=o?o[1].name:'o outro';
+  txt('ct',x.t);
+  show('cmark',!m);show('cun',!!m);show('cwa',!!m&&m.by===me);
+  if(!m){txt('ci','Se marcares, fica a hora e '+on+' bebe '+pl(cfg.goles,'gole')+'. Se fechar uma linha, bebe também '+(cfg.pen===1?'um penálti':cfg.pen+' penáltis')+'.');return}
+  const w=what(open,cl);
+  if(m.by===me){txt('ci','Marcaste às '+hora(m.at)+'. '+on+' bebe '+w+'. '+(m.wait?'Ainda está por enviar.':o&&seen(o[0],open,m)?'Já bebeu.':'Ainda não viu o aviso.'));
+    $('cwa').href='https://wa.me/?text='+encodeURIComponent('BEBE! '+w+'.\n«'+x.t+'» às '+hora(m.at))}
+  else txt('ci',nm(m.by)+' marcou às '+hora(m.at)+'. Tu bebes '+w+'.');
+}
+$('cell').addEventListener('close',()=>open=null);$('cx').onclick=()=>$('cell').close();
+$('cmark').onclick=()=>{const k=key(open);if(!marks[k]){const at=Date.now();push.push({k,at});put('marks/'+k,{by:me,at})}};
+$('cun').onclick=()=>{if(!armed){armed=true;txt('cun','Tirar mesmo? Carrega outra vez');return}armed=false;put('marks/'+key(open),null);$('cell').close()};
+setInterval(()=>{if(!T||document.hidden)return;if(es?.readyState===2)listen();if(Object.keys(dirty).length||push.length||late||es?.readyState!==1)sync()},10000);
+const wake=()=>{if(T&&!document.hidden){listen();sync()}};addEventListener('online',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});document.addEventListener('visibilitychange',wake);
+
+// ---- aviso
+$('alert').addEventListener('cancel',e=>e.preventDefault());
+$('aok').onclick=()=>{if(cur)put('acks/'+me,{seen:{...(acks[me]||{}),[key(cur.c)]:cur.m.at}})};
+
+// ---- nome
+$('who').addEventListener('cancel',e=>e.preventDefault());
+const invite=s=>{const m=/#j=([\w-]{22})&p=([12])/.exec(s||'');return m?{j:m[1],p:'p'+m[2]}:null};
+$('wf').onsubmit=async e=>{e.preventDefault();const name=$('wn').value.trim();if(!name)return;const l=$('wl').value.trim();
+  if(!game&&l&&!invite(l)){txt('we','Esse link não é um convite do bingo. Copia-o inteiro.');show('we',true);return}
+  const novo=!game&&!l;if(!game)await enter(novo?{j:b64(crypto.getRandomValues(new Uint8Array(16))),p:'p1'}:invite(l));
+  if(novo)put('game/config',{goles:5,pen:1,size:4,items:EX.map(t=>({id:hid(t),t})),night:'n'+Date.now().toString(36),prov:true});
+  put('players/'+me,{name,at:Date.now()});$('who').close();help()};
+
+// ---- convite e avisos
+const url=p=>location.origin+location.pathname+'#j='+game.j+'&p='+p;
+function help(){show('hinv',me==='p1');txt('hcode',T[me]);txt('hmsg','');$('hwa').href='https://wa.me/?text='+encodeURIComponent('Entra no nosso bingo da passagem de ano: '+url(2));$('help').showModal()}
+$('helpb').onclick=help;$('hx').onclick=()=>$('help').close();
+$('hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(T[me]);txt('hcopy','Copiado')}catch{txt('hcopy','Carrega no código e copia')}};
+$('htest').onclick=async()=>{txt('hmsg','A enviar…');try{await post(T[me],'Se leste isto com o ecrã bloqueado, está tudo pronto.','?title='+encodeURIComponent('Teste do bingo')+'&priority=5&tags=beers');txt('hmsg','Enviado. Se não chegar, confirma o código e as notificações do ntfy.')}catch{txt('hmsg','Não consegui enviar. Vê a rede e tenta outra vez.')}};
+
+// ---- previsões e regras
+const parse=()=>{const s=new Set(),r=[];for(const l of $('sl').value.split('\n')){const t=l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim().slice(0,90),id=hid(t);if(t&&!s.has(id)){s.add(id);r.push({id,t})}}return r};
+const tally=()=>{const n=parse().length,q=$('sz').value**2;txt('sc',n<q?'Tens '+n+'. Faltam '+(q-n)+' para encher o cartão.':n>q?'Tens '+n+'. As primeiras '+q+' vão para o cartão, as outras ficam guardadas.':'Tens '+n+', a conta certa.')};
+function openCfg(v){$('sg').value=v?.g??cfg?.goles??5;$('sp').value=v?.p??cfg?.pen??1;$('sz').value=v?.z??cfg?.size??4;$('sl').value=v?.l??(cfg?.items||[]).map(x=>x.t).join('\n');show('se',false);txt('sr','Apagar todas as marcas');show('sr',!!cfg);tally();$('cfg').showModal()}
+$('cfgb').onclick=()=>openCfg();$('sx').onclick=()=>$('cfg').close();$('sl').oninput=$('sz').onchange=tally;
+$('sh').onclick=()=>{const a=parse();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}$('sl').value=a.map(x=>x.t).join('\n')};
+const save=c=>{put('game/config',c);$('cfg').close()};
+$('sf').onsubmit=e=>{e.preventDefault();const items=parse(),size=+$('sz').value;if(items.length<size**2){txt('se','Faltam previsões para este tamanho.');show('se',true);return}
+  const same=cfg&&items.map(x=>x.id).sort().join()===cfg.items.map(x=>x.id).sort().join();
+  save({goles:+$('sg').value,pen:+$('sp').value,size,items,night:cfg?.night||'n'+Date.now().toString(36),prov:!!(cfg?.prov&&same)})};
+$('sr').onclick=()=>{if($('sr').textContent!=='Apagar mesmo? Carrega outra vez'){txt('sr','Apagar mesmo? Carrega outra vez');return}save({...cfg,items:cfg.items.map(x=>({...x})),night:'n'+Date.now().toString(36)})};
+
+// ---- arranque
+async function enter(g){game=g;ls.set('game',g);history.replaceState(null,'',url(g.p[1]));me=g.p;store=ls.get('s-'+g.j,{});dirty=ls.get('d-'+g.j,{});push=ls.get('p-'+g.j,[]);T=await keys(g.j);derive();render();listen();sync()}
+(async()=>{
+  if(!window.crypto?.subtle){dead='Abre o bingo pelo link https, no Safari.';status();return}
+  const g=invite(location.hash)||game;game=null;if(g)await enter(g);
+  show('wj',!game);render();if(!players[me])$('who').showModal();
+})();
+addEventListener('hashchange',()=>{const g=invite(location.hash);if(g&&(g.j!==game?.j||g.p!==game?.p))location.reload()});
+}
+</script>
+</body>
+</html>

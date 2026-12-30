@@ -44,7 +44,7 @@ export class Sala extends DurableObject {
         if (!str(d?.k, 40) || !str(d.c, 40000) || !Number.isSafeInteger(d.r)) return json({ error: 'doc inválido' }, 400);
         const [old] = this.rows('SELECT k, r, c FROM docs WHERE k = ?', d.k);
         if (old && old.r >= d.r) { if (old.c !== d.c) stale.push(old); continue; }
-        if (!old && this.rows('SELECT count(*) n FROM docs')[0].n >= 600) return json({ error: 'jogo cheio' }, 409);
+        if (!old && this.rows('SELECT count(*) n FROM docs')[0].n >= 3000) return json({ error: 'jogo cheio' }, 409);
         this.ctx.storage.sql.exec('INSERT OR REPLACE INTO docs VALUES (?, ?, ?)', d.k, d.r, d.c);
         ok.push({ k: d.k, r: d.r, c: d.c });
         if (d.push && ['p1', 'p2'].includes(d.push.to) && str(d.push.title, 100) && str(d.push.body, 200)) pushes.push(d.push);

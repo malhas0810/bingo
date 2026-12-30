@@ -29,7 +29,7 @@ h1{font-size:44px;text-align:center}
 #score{background:#0b0d0c;border-radius:10px;padding:12px 15px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
 #score span{display:block;font-size:21px;font-weight:700;line-height:1.1;overflow-wrap:break-word}
 #g1,#g2{font-size:17px;font-weight:600;line-height:1.15;color:#d3dbd6;margin-top:2px}
-#score div:last-child{text-align:right}
+#score>div:last-child{text-align:right}
 #tally{font-size:clamp(44px,15vw,58px);color:#ffd60a;white-space:nowrap}
 #note{background:#0b0d0c;border-radius:10px;padding:10px 15px;text-align:center}
 #grid{display:grid;border:3px solid #fff}
@@ -43,6 +43,21 @@ h1{font-size:44px;text-align:center}
 #grid.s5 button{min-height:104px;font-size:15px;padding:2px}#grid.s5 .m i{font-size:14px;padding:4px 1px}#grid.s5 b{font-size:19px}#grid.s3 button{min-height:138px;font-size:21px}#grid.s3 .m i{font-size:20px}#grid.s3 b{font-size:28px}
 #key{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 #key span{display:flex;align-items:center;gap:8px}#key span::before{content:"";width:16px;height:23px;border-radius:3px;background:var(--c)}
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#v1,#v2{display:flex;flex-direction:column;gap:13px;flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:2;background:#0b0d0c;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:496px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav button{background:none;color:#fff;min-height:52px;gap:10px;font-size:20px;padding:6px 8px}nav button[aria-current=page]{background:#23482f}
+nav b{background:#ffd60a;color:#15120a;border-radius:6px;padding:2px 9px;font-weight:800}
+#v2 h2{font-size:34px;text-align:center;margin-top:6px}
+#board{background:#0b0d0c;border-radius:14px;padding:16px 18px 18px;text-align:center}
+#board svg{display:block;width:100%;max-width:330px;height:auto;margin:0 auto}
+#fn{font-size:clamp(120px,42vw,176px);line-height:.86;color:#ffd60a;font-variant-numeric:tabular-nums}
+#fl{font-size:20px;margin-top:12px}
+#fadd{min-height:76px;font-size:29px}
+#fh{display:grid;gap:7px}#fh div{display:grid;grid-template-columns:44px minmax(0,1fr) 32px;gap:9px;align-items:center;font-weight:700}
+#fh i{display:block;height:22px;border-radius:4px;background:#ffd60a}#fh b{text-align:right}
+#ft{margin:0;font-size:17px;overflow-wrap:anywhere}#v2 .alt{font-size:19px}
 #two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}#two button{background:#0b0d0c;color:#fff;font-size:19px}
 ol{margin:12px 0 0;padding-left:24px}li{margin-top:14px}li .btn,li button{margin-top:8px}code{display:block;background:#23482f;border-radius:10px;padding:10px 12px;margin-top:8px;font:700 18px/1.3 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 dialog{border:0;padding:0;color:#fff;background:#0b1f13;max-width:none;max-height:none}
@@ -72,12 +87,21 @@ textarea{min-height:220px;line-height:1.4}
 <body>
 <main>
 <h1 id="title">Bingo da PDA</h1>
-<div id="score" hidden><div><span id="n1"></span><div id="g1"></div></div><div id="tally" class="big"></div><div><span id="n2"></span><div id="g2"></div></div></div>
 <div id="note" role="status">A abrir o cartão…</div>
+<div id="v1">
+<div id="score" hidden><div><span id="n1"></span><div id="g1"></div></div><div id="tally" class="big"></div><div><span id="n2"></span><div id="g2"></div></div></div>
 <div id="paper" hidden><div id="grid"></div></div>
 <div id="key" hidden><span style="--c:#ffd60a">Marcaste tu</span><div id="count"></div><span style="--c:#d3121f" id="k2"></span></div>
 <div id="two" hidden><button id="cfgb">Previsões e regras</button><button id="helpb">Convite e avisos</button></div>
+</div>
+<section id="v2" hidden aria-labelledby="fq"><h2 id="fq">Idas a fumar</h2>
+<div id="board"><svg viewBox="0 0 330 92" aria-hidden="true"><path d="M262 58c-14-13 13-22 2-36-5-7-3-13 3-18M282 58c-9-11 12-18 5-32-4-8 1-14 5-19" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><rect x="28" y="64" width="74" height="20" rx="4" fill="#d98a3d"/><path d="M40 68v3M52 75v3M64 69v3M78 76v3M90 68v3" stroke="#8c501c" stroke-width="3" stroke-linecap="round"/><path d="M102 64h150v20H102z" fill="#fff"/><path d="M102 78h150v6H102z" fill="#cfd6d1"/><path d="M102 64h6v20h-6z" fill="#ffd60a"/><path d="M252 64h22l4 5-3 5 4 5-4 5h-23z" fill="#8f9692"/><path d="M250 64h8l-3 5 4 5-4 5 3 5h-8z" fill="#d3121f"/></svg><div id="fn" class="big" aria-live="polite">0</div><div id="fl"></div></div>
+<button id="fadd">As gajas foram fumar</button>
+<button id="fun" class="alt" hidden></button>
+<div id="fh"></div><p id="ft"></p>
+<button id="fz" class="alt" hidden>Recomeçar do zero</button></section>
 </main>
+<nav id="tabs" aria-label="Partes da app" hidden><div><button id="t1" aria-current="page">Cartão</button><button id="t2">Idas a fumar <b id="tn">0</b></button></div></nav>
 
 <dialog id="cell" class="sheet" aria-labelledby="ct"><h2 id="ct"></h2><p id="ci"></p>
 <div class="acts"><button id="cmark">Aconteceu agora</button><a id="cwa" class="btn wa" target="_blank" rel="noopener">Avisar também no WhatsApp</a><button id="cun" class="alt">Tirar a marca</button><button id="cx" class="alt">Fechar</button></div></dialog>
@@ -96,7 +120,7 @@ textarea{min-height:220px;line-height:1.4}
 <form id="sf"><div class="three"><label for="sg">Goles por casa<input id="sg" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sp">Penáltis por linha<input id="sp" type="number" inputmode="numeric" min="0" max="10" required></label><label for="sz">Tamanho<select id="sz"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label></div>
 <label for="sl">Previsões, uma por linha</label><textarea id="sl" spellcheck="true"></textarea><p id="sc"></p>
 <p id="se" class="err" hidden></p>
-<div class="acts"><button>Guardar</button><button type="button" id="sh" class="alt">Baralhar a ordem</button><button type="button" id="sr" class="alt">Apagar todas as marcas</button><button type="button" id="sx" class="alt">Fechar</button></div></form></dialog>
+<div class="acts"><button>Guardar</button><button type="button" id="sm" class="alt" hidden></button><button type="button" id="sh" class="alt">Baralhar a ordem</button><button type="button" id="sr" class="alt">Apagar todas as marcas</button><button type="button" id="sx" class="alt">Fechar</button></div></form></dialog>
 
 <dialog id="alert" aria-labelledby="ab"><div id="blob"><h2 id="ab">Bebe</h2><div id="agol" class="big"></div></div><p id="awhat"></p><div id="awho"></div><div id="apen"><svg viewBox="0 0 342 236" aria-hidden="true"><g stroke="#fff" stroke-opacity=".35" stroke-width="1.500"><path d="M30 14V150"/><path d="M50 14V150"/><path d="M70 14V150"/><path d="M90 14V150"/><path d="M110 14V150"/><path d="M130 14V150"/><path d="M150 14V150"/><path d="M170 14V150"/><path d="M190 14V150"/><path d="M210 14V150"/><path d="M230 14V150"/><path d="M250 14V150"/><path d="M270 14V150"/><path d="M290 14V150"/><path d="M310 14V150"/><path d="M18 30H324"/><path d="M18 50H324"/><path d="M18 70H324"/><path d="M18 90H324"/><path d="M18 110H324"/><path d="M18 130H324"/></g><path d="M14 154V12H328V154" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M0 154H342" stroke="#fff" stroke-width="4"/><ellipse cx="171" cy="228" rx="30" ry="6" fill="#06170e"/><circle cx="171" cy="199" r="29" fill="#fff"/><path d="M171 185l13 9.500-5 15.500h-16l-5-15.500z" fill="#111"/><path d="M171 170v15M184 194.500l14-5M179 210l9 13M163 210l-9 13M158 194.500l-14-5" stroke="#111" stroke-width="3"/></svg><div><span id="apn"></span><span id="apt"></span></div></div><p id="aleft"></p><button id="aok">Já bebi</button></dialog>
 
@@ -108,7 +132,8 @@ const pl=(n,s)=>n+' '+s+(n===1?'':'s');
 const hora=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const hid=s=>{let h=5381;for(const c of s.toLowerCase())h=(h*33^c.codePointAt(0))>>>0;return 'c'+h.toString(36)};
 const EX=["Alguém parte um copo", "Perguntam quanto falta para a meia-noite", "Alguém reclama das regras", "Selfie com toda a gente", "Alguém adormece no sofá", "Alguém perde o telemóvel", "Falham as 12 passas", "Aparece um vizinho", "Acaba o gelo", "A mesma música três vezes", "Alguém chora no brinde", "Cai comida no chão", "Ligam à família à meia-noite", "Alguém dança em cima de algo", "Brindam antes do tempo", "Alguém diz “para o ano é que é”"];
-let me,cfg,marks={},players={},acks={},open=null,cur=null,late=false,dead='',armed=false;
+const MAIS=["Alguém entorna a bebida", "Alguém canta aos gritos", "Alguém liga a um ex", "Alguém troca o nome de outra pessoa", "Pedem para baixar a música", "Alguém conta a mesma história duas vezes", "Alguém fica sem bateria", "Alguém diz que não bebe mais", "Alguém come os restos às tantas", "Alguém aparece com roupa trocada", "Alguém pede uma boleia", "Alguém promete ir ao ginásio", "Tiram uma foto desfocada", "Alguém perde o casaco", "Alguém tropeça sozinho"];
+let fumo=[],me,cfg,marks={},players={},acks={},open=null,cur=null,late=false,dead='',armed=false;
 // ---- dados: cada documento tem uma revisão, ganha a maior; previsões e nomes saem daqui cifrados
 let game=ls.get('game',null),store={},dirty={},T=null,ws=null,vapid='',busy=false,again=false,synced=false,had={};
 const save_=()=>{ls.set('s-'+game.j,store);ls.set('d-'+game.j,dirty)};
@@ -117,14 +142,16 @@ const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encod
 const word=u=>[...u.slice(0,12)].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
 async function keys(j){const t=async x=>word(await sha(j+x));return{room:await t('|s')+await t('|s2'),key:await crypto.subtle.importKey('raw',await sha(j+'|k'),'AES-GCM',false,['encrypt','decrypt'])}}
 function derive(){const sub=n=>Object.fromEntries(Object.entries(store).filter(([k,v])=>k.startsWith(n+'/')&&v.d).map(([k,v])=>[k.slice(n.length+1),v.d]));
-  cfg=store['game/config']?.d;marks=sub('marks');players=sub('players');acks=Object.fromEntries(Object.entries(sub('acks')).map(([k,v])=>[k,v.seen]))}
-function put(p,d){store[p]={r:(store[p]?.r||0)+1,d};dirty[p]=1;save_();derive();render();sync()}
+  cfg=store['game/config']?.d;marks=sub('marks');players=sub('players');acks=Object.fromEntries(Object.entries(sub('acks')).map(([k,v])=>[k,v.seen]));
+  fumo=Object.entries(sub('fumo')).map(([id,v])=>({id,...v})).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1))}
+function put(p,d){puts([p],d)}
+function puts(ps,d){for(const p of ps){store[p]={r:(store[p]?.r||0)+1,d};dirty[p]=1}save_();derive();render();sync()}
 const api=async(op,body)=>{const r=await fetch('api/'+T.room+'/'+op,body?{method:'POST',body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()};
 async function seal(p,d){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},T.key,enc.encode(JSON.stringify({p,d})))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)}
 // em empate vale o que já está no servidor: foi quem chegou primeiro
 async function take(docs){let ch=false;for(const x of docs||[]){try{
   const u=ub(x.c),{p,d}=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},T.key,u.slice(12)))),o=store[p];
-  if(!/^(game|marks|players|acks)\/[\w-]+$/.test(p))continue;had[p]=Math.max(had[p]||0,x.r);
+  if(!/^(game|marks|players|acks|fumo)\/[\w-]+$/.test(p))continue;had[p]=Math.max(had[p]||0,x.r);
   if(!o||x.r>o.r||(x.r===o.r&&JSON.stringify(o.d)!==JSON.stringify(d))){store[p]={r:x.r,d};delete dirty[p];ch=true}}catch{}}
   if(ch){save_();derive();render()}}
 async function sync(){
@@ -141,7 +168,7 @@ async function sync(){
   }while(again)}catch(e){late=true;again=false}
   busy=false;render();
 }
-function listen(){if(ws){ws.onclose=null;ws.close()}const w=ws=new WebSocket(new URL('api/'+T.room+'/ws',location.href.split('#')[0]).href.replace(/^http/,'ws'));w.onmessage=e=>{if(e.data!=='pong')take(JSON.parse(e.data).docs)};w.onclose=()=>{if(ws===w)ws=null}}
+function listen(){if(ws){ws.onclose=null;ws.close()}const w=ws=new WebSocket(new URL('api/'+T.room+'/ws',location.href.split('#')[0]).href.replace(/^http/,'ws'));w.onopen=()=>sync();w.onmessage=e=>{if(e.data!=='pong')take(JSON.parse(e.data).docs)};let up=false;w.addEventListener('open',()=>up=true);w.onclose=()=>{if(ws!==w)return;ws=null;if(up)setTimeout(()=>{if(!ws&&!document.hidden){listen();sync()}},1200)}}
 const key=c=>cfg.night+'_'+c;
 
 // ---- estado derivado
@@ -164,7 +191,7 @@ function status(){
   txt('note',t);show('note',!!t);
 }
 function render(){
-  if($('who').open&&game&&players[me])$('who').close();status();const ok=!!cfg;
+  if($('who').open&&game&&players[me])$('who').close();status();const ok=!!cfg;show('tabs',!!game);smoke();
   show('paper',ok);show('score',ok);show('key',ok);show('title',!ok);show('two',ok);if(!ok)return;
   const it=cards(),cl=closed(),inl=new Set(Object.values(cl).flat(2)),g=$('grid');
   g.className='s'+cfg.size;g.style.gridTemplateColumns=`repeat(${cfg.size},minmax(0,1fr))`;
@@ -209,6 +236,30 @@ $('cun').onclick=()=>{if(!armed){armed=true;txt('cun','Tirar mesmo? Carrega outr
 setInterval(()=>{if(!T||document.hidden)return;if(!ws){listen();sync()}else{if(ws.readyState===1)ws.send('ping');if(Object.keys(dirty).length||late)sync()}},8000);
 const wake=()=>{if(T&&!document.hidden){listen();sync()}};addEventListener('online',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});document.addEventListener('visibilitychange',wake);
 
+// ---- idas a fumar: cada ida é um documento, por isso dois toques ao mesmo tempo contam os dois
+let fc=0,fzc=0;
+const mine=()=>fumo.filter(x=>x.by===me).at(-1);
+function smoke(){
+  const n=fumo.length,l=fumo.at(-1),m=mine(),q=x=>x.by===me?'tu':nm(x.by);
+  txt('fn',n);txt('tn',n);$('t2').setAttribute('aria-label','Idas a fumar, '+n);
+  if(!l)txt('fl','Ainda não foram nenhuma vez');
+  else{const d=Math.max(0,Math.floor((Date.now()-l.at)/60000));txt('fl','Última às '+hora(l.at)+(d<1?', agora mesmo':d<60?', há '+d+' min':d<1440?', há '+Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':''):'')+' (contou '+q(l)+')')}
+  if(Date.now()>fc)txt('fadd','As gajas foram fumar');
+  show('fun',!!m);if(m)txt('fun','Desfazer a minha das '+hora(m.at));
+  show('fz',n>0);if(Date.now()>fzc)txt('fz','Recomeçar do zero');
+  const hs=[];for(const x of fumo){const d=new Date(x.at),k=d.toDateString()+d.getHours();let o=hs.find(o=>o.k===k);if(!o)hs.push(o={k,h:d.getHours()+'h',n:0});o.n++}
+  const top=Math.max(1,...hs.map(o=>o.n));
+  $('fh').replaceChildren(...hs.slice(-12).map(o=>{const r=document.createElement('div'),a=document.createElement('span'),i=document.createElement('i'),b=document.createElement('b');a.textContent=o.h;i.style.width=o.n/top*100+'%';b.textContent=o.n;r.append(a,i,b);return r}));
+}
+$('fadd').onclick=()=>{const l=fumo.at(-1),t=Date.now();
+  // o outro acabou de contar: confirma, para não contarem a mesma ida duas vezes
+  if(l&&l.by!==me&&t-l.at<180000&&t>fc){fc=t+6000;txt('fadd',nm(l.by)+' já contou às '+hora(l.at)+'. Contar outra?');setTimeout(smoke,6100);return}
+  fc=0;try{navigator.vibrate?.(40)}catch{}put('fumo/'+word(crypto.getRandomValues(new Uint8Array(12))),{by:me,at:t})};
+$('fun').onclick=()=>{const m=mine();if(m)put('fumo/'+m.id,null)};
+$('fz').onclick=()=>{const t=Date.now();if(t>fzc){fzc=t+6000;txt('fz','Apagar as '+fumo.length+' nos dois telemóveis? Carrega outra vez');setTimeout(smoke,6100);return}fzc=0;puts(fumo.map(x=>'fumo/'+x.id),null)};
+const tab=n=>{show('v1',n===1);show('v2',n===2);for(const i of[1,2])i===n?$('t'+i).setAttribute('aria-current','page'):$('t'+i).removeAttribute('aria-current');scrollTo(0,0)};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);setInterval(smoke,20000);
+
 // ---- aviso
 $('alert').addEventListener('cancel',e=>e.preventDefault());
 $('aok').onclick=()=>{if(cur)put('acks/'+me,{seen:{...(acks[me]||{}),[key(cur.c)]:cur.m.at}})};
@@ -239,12 +290,13 @@ $('htest').onclick=async()=>{txt('hmsg','A enviar…');try{const r=await api('te
 
 // ---- previsões e regras
 const parse=()=>{const s=new Set(),r=[];for(const l of $('sl').value.split('\n')){const t=l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim().slice(0,90),id=hid(t);if(t&&!s.has(id)){s.add(id);r.push({id,t})}}return r};
-const tally=()=>{const n=parse().length,q=$('sz').value**2;txt('sc',n<q?'Tens '+n+'. Faltam '+(q-n)+' para encher o cartão.':n>q?'Tens '+n+'. As primeiras '+q+' vão para o cartão, as outras ficam guardadas.':'Tens '+n+', a conta certa.')};
+const tally=()=>{const n=parse().length,q=$('sz').value**2;txt('sc',n<q?'Tens '+n+'. Faltam '+(q-n)+' para encher o cartão.':n>q?'Tens '+n+'. As primeiras '+q+' vão para o cartão, as outras ficam guardadas.':'Tens '+n+', a conta certa.');show('sm',n<q);txt('sm','Completar com '+(q-n)+(q-n===1?' exemplo':' exemplos'))};
 function openCfg(v){$('sg').value=v?.g??cfg?.goles??5;$('sp').value=v?.p??cfg?.pen??1;$('sz').value=v?.z??cfg?.size??4;$('sl').value=v?.l??(cfg?.items||[]).map(x=>x.t).join('\n');show('se',false);txt('sr','Apagar todas as marcas');show('sr',!!cfg);tally();$('cfg').showModal()}
 $('cfgb').onclick=()=>openCfg();$('sx').onclick=()=>$('cfg').close();$('sl').oninput=$('sz').onchange=tally;
-$('sh').onclick=()=>{const a=parse();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}$('sl').value=a.map(x=>x.t).join('\n')};
+$('sm').onclick=()=>{const a=parse(),q=$('sz').value**2;for(const t of[...EX,...MAIS])if(a.length<q&&!a.some(x=>x.id===hid(t)))a.push({id:hid(t),t});$('sl').value=a.map(x=>x.t).join('\n');tally();show('se',false)};
+$('sh').onclick=()=>{const a=parse();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}$('sl').value=a.map(x=>x.t).join('\n');tally()};
 const save=c=>{put('game/config',c);$('cfg').close()};
-$('sf').onsubmit=e=>{e.preventDefault();const items=parse(),size=+$('sz').value;if(items.length<size**2){txt('se','Faltam previsões para este tamanho.');show('se',true);return}
+$('sf').onsubmit=e=>{e.preventDefault();const items=parse(),size=+$('sz').value;if(items.length<size**2){txt('se','Faltam previsões para este tamanho. Carrega em «Completar» ou escolhe um cartão mais pequeno.');show('se',true);return}
   const same=cfg&&items.map(x=>x.id).sort().join()===cfg.items.map(x=>x.id).sort().join();
   save({goles:+$('sg').value,pen:+$('sp').value,size,items,night:cfg?.night||'n'+Date.now().toString(36),prov:!!(cfg?.prov&&same)})};
 $('sr').onclick=()=>{if($('sr').textContent!=='Apagar mesmo? Carrega outra vez'){txt('sr','Apagar mesmo? Carrega outra vez');return}save({...cfg,items:cfg.items.map(x=>({...x})),night:'n'+Date.now().toString(36)})};

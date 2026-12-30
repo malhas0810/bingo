@@ -57,6 +57,8 @@ nav b{background:#ffd60a;color:#15120a;border-radius:6px;padding:2px 9px;font-we
 #fadd{min-height:76px;font-size:29px}
 #fh{display:grid;gap:7px}#fh div{display:grid;grid-template-columns:44px minmax(0,1fr) 32px;gap:9px;align-items:center;font-weight:700}
 #fh i{display:block;height:22px;border-radius:4px;background:#ffd60a}#fh b{text-align:right}
+#fr h3{margin:6px 0 8px;font-size:23px;font-weight:800}#fo{list-style:none;margin:0;padding:0 14px;background:#0b0d0c;border-radius:10px}
+#fo li{display:grid;grid-template-columns:44px 70px minmax(0,1fr);gap:9px;align-items:baseline;padding:10px 0;border-top:1px solid #23482f}#fo li:first-child{border:0}#fo li.d{display:block;font-weight:800}#fo b{font-size:25px;font-weight:800;color:#ffd60a;font-variant-numeric:tabular-nums}#fo span:last-child{text-align:right;overflow-wrap:anywhere}
 #ft{margin:0;font-size:17px;overflow-wrap:anywhere}#v2 .alt{font-size:19px}
 #two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}#two button{background:#0b0d0c;color:#fff;font-size:19px}
 ol{margin:12px 0 0;padding-left:24px}li{margin-top:14px}li .btn,li button{margin-top:8px}code{display:block;background:#23482f;border-radius:10px;padding:10px 12px;margin-top:8px;font:700 18px/1.3 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
@@ -95,10 +97,11 @@ textarea{min-height:220px;line-height:1.4}
 <div id="two" hidden><button id="cfgb">Previsões e regras</button><button id="helpb">Convite e avisos</button></div>
 </div>
 <section id="v2" hidden aria-labelledby="fq"><h2 id="fq">Idas a fumar</h2>
-<div id="board"><svg viewBox="0 0 330 92" aria-hidden="true"><path d="M262 58c-14-13 13-22 2-36-5-7-3-13 3-18M282 58c-9-11 12-18 5-32-4-8 1-14 5-19" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><rect x="28" y="64" width="74" height="20" rx="4" fill="#d98a3d"/><path d="M40 68v3M52 75v3M64 69v3M78 76v3M90 68v3" stroke="#8c501c" stroke-width="3" stroke-linecap="round"/><path d="M102 64h150v20H102z" fill="#fff"/><path d="M102 78h150v6H102z" fill="#cfd6d1"/><path d="M102 64h6v20h-6z" fill="#ffd60a"/><path d="M252 64h22l4 5-3 5 4 5-4 5h-23z" fill="#8f9692"/><path d="M250 64h8l-3 5 4 5-4 5 3 5h-8z" fill="#d3121f"/></svg><div id="fn" class="big" aria-live="polite">0</div><div id="fl"></div></div>
+<div id="board"><svg viewBox="0 0 330 92" aria-hidden="true"><path d="M34 50c-13-11 11-17 2-30-4-6-2-10 3-14M56 50c-8-9 10-15 4-27-3-6 1-11 5-15" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/><path d="M24 64h104v16H24z" fill="#fff"/><path d="M24 75h104v5H24z" fill="#cfd6d1"/><path d="M24 64h26v16H24z" fill="#e6e2d6"/><path d="M50 64h3v16h-3z" fill="#9aa39d"/><rect x="112" y="56" width="194" height="32" rx="16" fill="#dfe5e1"/><path d="M112 76h194a16 16 0 0 1-16 12H128a16 16 0 0 1-16-12z" fill="#b3bdb6"/><path d="M128 56h10v32h-10a16 16 0 0 1 0-32z" fill="#ffd60a"/><rect x="196" y="64" width="40" height="14" rx="7" fill="#0b0d0c"/><circle cx="250" cy="71" r="3.500" fill="#d3121f"/></svg><div id="fn" class="big" aria-live="polite">0</div><div id="fl"></div></div>
 <button id="fadd">As gajas foram fumar</button>
 <button id="fun" class="alt" hidden></button>
 <div id="fh"></div><p id="ft"></p>
+<div id="fr" hidden><h3>Horas de todas as idas</h3><ol id="fo"></ol></div>
 <button id="fz" class="alt" hidden>Recomeçar do zero</button></section>
 </main>
 <nav id="tabs" aria-label="Partes da app" hidden><div><button id="t1" aria-current="page">Cartão</button><button id="t2">Idas a fumar <b id="tn">0</b></button></div></nav>
@@ -250,6 +253,11 @@ function smoke(){
   const hs=[];for(const x of fumo){const d=new Date(x.at),k=d.toDateString()+d.getHours();let o=hs.find(o=>o.k===k);if(!o)hs.push(o={k,h:d.getHours()+'h',n:0});o.n++}
   const top=Math.max(1,...hs.map(o=>o.n));
   $('fh').replaceChildren(...hs.slice(-12).map(o=>{const r=document.createElement('div'),a=document.createElement('span'),i=document.createElement('i'),b=document.createElement('b');a.textContent=o.h;i.style.width=o.n/top*100+'%';b.textContent=o.n;r.append(a,i,b);return r}));
+  // a hora de todas as idas, a mais recente em cima; separa por dia quando há mais do que um
+  const dia=t=>new Date(t).toLocaleDateString('pt-PT',{day:'numeric',month:'long'}),dias=new Set(fumo.map(x=>dia(x.at))).size>1,li=[];let ud='';
+  for(let i=n-1;i>=0;i--){const x=fumo[i];if(dias&&dia(x.at)!==ud){ud=dia(x.at);const h=document.createElement('li');h.className='d';h.textContent=ud;li.push(h)}
+    const r=document.createElement('li');for(const[g,s]of[['span',i+1+'.ª'],['b',hora(x.at)],['span','contou '+q(x)]]){const e=document.createElement(g);e.textContent=s;r.append(e)}li.push(r)}
+  show('fr',n>0);$('fo').replaceChildren(...li);
 }
 $('fadd').onclick=()=>{const l=fumo.at(-1),t=Date.now();
   // o outro acabou de contar: confirma, para não contarem a mesma ida duas vezes

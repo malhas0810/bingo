@@ -120,7 +120,7 @@ textarea{min-height:220px;line-height:1.4}
 <div class="acts"><button type="button" id="hx" class="alt">Fechar</button></div></dialog>
 
 <dialog id="cfg" class="sheet" aria-labelledby="st"><h2 id="st">Previsões e regras</h2><p>O que mudares aqui muda nos dois telemóveis.</p>
-<form id="sf"><div class="three"><label for="sg">Goles por casa<input id="sg" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sp">Penáltis por linha<input id="sp" type="number" inputmode="numeric" min="0" max="10" required></label><label for="sz">Tamanho<select id="sz"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label></div>
+<form id="sf"><div class="three"><label for="sg">Goles por casa<input id="sg" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sp">Goles por linha<input id="sp" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sz">Tamanho<select id="sz"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label></div>
 <label for="sl">Previsões, uma por linha</label><textarea id="sl" spellcheck="true"></textarea><p id="sc"></p>
 <p id="se" class="err" hidden></p>
 <div class="acts"><button>Guardar</button><button type="button" id="sm" class="alt" hidden></button><button type="button" id="sh" class="alt">Baralhar a ordem</button><button type="button" id="sr" class="alt">Apagar todas as marcas</button><button type="button" id="sx" class="alt">Fechar</button></div></form></dialog>
@@ -145,7 +145,7 @@ const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encod
 const word=u=>[...u.slice(0,12)].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
 async function keys(j){const t=async x=>word(await sha(j+x));return{room:await t('|s')+await t('|s2'),key:await crypto.subtle.importKey('raw',await sha(j+'|k'),'AES-GCM',false,['encrypt','decrypt'])}}
 function derive(){const sub=n=>Object.fromEntries(Object.entries(store).filter(([k,v])=>k.startsWith(n+'/')&&v.d).map(([k,v])=>[k.slice(n.length+1),v.d]));
-  cfg=store['game/config']?.d;marks=sub('marks');players=sub('players');acks=Object.fromEntries(Object.entries(sub('acks')).map(([k,v])=>[k,v.seen]));
+  cfg=store['game/config']?.d;if(cfg&&cfg.lin==null)cfg={...cfg,goles:2,lin:6};/* jogos feitos quando a linha dava penáltis */marks=sub('marks');players=sub('players');acks=Object.fromEntries(Object.entries(sub('acks')).map(([k,v])=>[k,v.seen]));
   fumo=Object.entries(sub('fumo')).map(([id,v])=>({id,...v})).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1))}
 function put(p,d){puts([p],d)}
 function puts(ps,d){for(const p of ps){store[p]={r:(store[p]?.r||0)+1,d};dirty[p]=1}save_();derive();render();sync()}
@@ -180,11 +180,11 @@ const cards=()=>cfg.items.slice(0,cfg.size**2);
 const lines=()=>{const n=cfg.size,r=[...Array(n).keys()],L=[];for(const a of r){L.push(r.map(b=>a*n+b));L.push(r.map(b=>b*n+a))}L.push(r.map(a=>a*n+a),r.map(a=>a*n+n-1-a));return L};
 // uma linha pertence a quem marcou a última casa dela
 const closed=()=>{const it=cards(),res={};for(const L of lines()){const ms=L.map(i=>({c:it[i].id,m:mk(it[i].id)}));if(ms.some(x=>!x.m))continue;ms.sort((a,b)=>a.m.at-b.m.at||(a.c<b.c?-1:1));const c=ms.at(-1).c;(res[c]=res[c]||[]).push(L)}return res};
-const pen=(cl,c)=>(cl[c]?.length||0)*cfg.pen;
+const pen=(cl,c)=>(cl[c]?.length||0)*cfg.lin;
 const other=()=>Object.entries(players).filter(([i])=>i!==me).sort((a,b)=>b[1].at-a[1].at)[0];
 const nm=i=>players[i]?.name||'O outro';
 const seen=(who,c,m)=>acks[who]?.[key(c)]===m.at;
-const what=(c,cl)=>[cfg.goles&&pl(cfg.goles,'gole'),pen(cl,c)&&(p=>p===1?'1 penálti':p+' penáltis')(pen(cl,c))].filter(Boolean).join(' e ')||'desta vez nada';
+const what=(c,cl)=>(g=>g?pl(g,'gole'):'desta vez nada')(cfg.goles+pen(cl,c));
 
 function status(){
   let t=dead;
@@ -202,7 +202,7 @@ function render(){
   while(g.children.length<it.length){const b=document.createElement('button');const i=document.createElement('i');i.append(document.createElement('span'),document.createElement('b'));b.append(i);b.onclick=()=>openCell(b.dataset.c);g.append(b)}
   it.forEach((x,i)=>{const b=g.children[i],m=mk(x.id);b.dataset.c=x.id;b.className=(m?'m '+(m.by===me?'eu':'ele'):'')+(inl.has(i)?' line':'');const[s,k]=b.firstChild.children;s.textContent=x.t;k.textContent=m?hora(m.at):'';k.hidden=!m;b.setAttribute('aria-label',x.t+(m?', marcada por '+(m.by===me?'ti':nm(m.by))+' às '+hora(m.at):', por marcar'))});
   const n=it.map(x=>mk(x.id)).filter(Boolean),a=n.filter(m=>m.by===me).length;txt('count',n.length+' de '+it.length);txt('tally',a+' : '+(n.length-a));
-  const o=other(),tot=who=>{let g=0,p=0;for(const x of it){const m=mk(x.id);if(m&&m.by!==who&&seen(who,x.id,m)){g+=cfg.goles;p+=pen(cl,x.id)}}return pl(g,'gole')+(p?' e '+(p===1?'1 penálti':p+' penáltis'):'')};
+  const o=other(),tot=who=>{let g=0;for(const x of it){const m=mk(x.id);if(m&&m.by!==who&&seen(who,x.id,m)){g+=cfg.goles+pen(cl,x.id)}}return pl(g,'gole')};
   txt('n1','Tu');txt('g1',tot(me));txt('n2',o?o[1].name:'O outro');txt('g2',o?tot(o[0]):'Ainda não entrou');txt('k2','Marcou '+(o?o[1].name:'o outro'));
   if(open)drawCell();
   nextAlert(cl);
@@ -212,8 +212,8 @@ function nextAlert(cl){
   const q=cards().map(x=>({x,m:mk(x.id)})).filter(({x,m})=>m&&!m.wait&&m.by!==me&&!seen(me,x.id,m)).sort((a,b)=>a.m.at-b.m.at),d=$('alert');
   if(!q.length){cur=null;if(d.open)d.close();return}
   const {x,m}=q[0],p=pen(cl,x.id),n=cl[x.id]?.length||0;
-  txt('awho',nm(m.by)+' marcou às '+hora(m.at));txt('awhat',x.t);txt('agol',cfg.goles?pl(cfg.goles,'gole'):'');
-  show('apen',p>0);txt('apn','+ '+(p===1?'1 penálti':p+' penáltis'));txt('apt',n>1?'Fechou '+n+' linhas de uma vez':'Fechou uma linha do cartão');
+  txt('awho',nm(m.by)+' marcou às '+hora(m.at));txt('awhat',x.t);txt('agol',cfg.goles+p?pl(cfg.goles+p,'gole'):'');
+  show('apen',p>0);txt('apn',n>1?n+' linhas!':'Linha!');txt('apt',cfg.goles+' da previsão e '+p+(n>1?' das linhas':' da linha'));
   txt('aleft',q.length>1?'Ainda tens mais '+(q.length-1)+' depois deste':'');
   const k=key(x.id)+m.at;if(cur?.k!==k){cur={k,c:x.id,m};if(!d.open)d.showModal();beep()}
 }
@@ -227,7 +227,7 @@ function drawCell(){
   const m=mk(open),cl=closed(),o=other(),on=o?o[1].name:'o outro';
   txt('ct',x.t);
   show('cmark',!m);show('cun',!!m);show('cwa',!!m&&m.by===me);
-  if(!m){txt('ci','Se marcares, fica a hora e '+on+' bebe '+pl(cfg.goles,'gole')+'. Se fechar uma linha, bebe também '+(cfg.pen===1?'um penálti':cfg.pen+' penáltis')+'.');return}
+  if(!m){txt('ci','Se marcares, fica a hora e '+on+' bebe '+pl(cfg.goles,'gole')+'. Se fechar uma linha, são mais '+cfg.lin+'.');return}
   const w=what(open,cl);
   if(m.by===me){txt('ci','Marcaste às '+hora(m.at)+'. '+on+' bebe '+w+'. '+(m.wait?'Ainda está por enviar.':o&&seen(o[0],open,m)?'Já bebeu.':'Ainda não viu o aviso.'));
     $('cwa').href='https://wa.me/?text='+encodeURIComponent('BEBE! '+w+'.\n«'+x.t+'» às '+hora(m.at))}
@@ -278,7 +278,7 @@ const invite=s=>{const m=/#j=([\w-]{22})&p=([12])/.exec(s||'');return m?{j:m[1],
 $('wf').onsubmit=async e=>{e.preventDefault();const name=$('wn').value.trim();if(!name)return;const l=$('wl').value.trim();
   if(!game&&l&&!invite(l)){txt('we','Esse link não é um convite do bingo. Copia-o inteiro.');show('we',true);return}
   const novo=!game&&!l;if(!game)await enter(novo?{j:b64(crypto.getRandomValues(new Uint8Array(16))),p:'p1'}:invite(l));
-  if(novo)put('game/config',{goles:5,pen:1,size:4,items:EX.map(t=>({id:hid(t),t})),night:'n'+Date.now().toString(36),prov:true});
+  if(novo)put('game/config',{goles:2,lin:6,size:4,items:EX.map(t=>({id:hid(t),t})),night:'n'+Date.now().toString(36),prov:true});
   put('players/'+me,{name,at:Date.now()});$('who').close();help()};
 
 // ---- convite e avisos
@@ -299,14 +299,14 @@ $('htest').onclick=async()=>{txt('hmsg','A enviar…');try{const r=await api('te
 // ---- previsões e regras
 const parse=()=>{const s=new Set(),r=[];for(const l of $('sl').value.split('\n')){const t=l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim().slice(0,90),id=hid(t);if(t&&!s.has(id)){s.add(id);r.push({id,t})}}return r};
 const tally=()=>{const n=parse().length,q=$('sz').value**2;txt('sc',n<q?'Tens '+n+'. Faltam '+(q-n)+' para encher o cartão.':n>q?'Tens '+n+'. As primeiras '+q+' vão para o cartão, as outras ficam guardadas.':'Tens '+n+', a conta certa.');show('sm',n<q);txt('sm','Completar com '+(q-n)+(q-n===1?' exemplo':' exemplos'))};
-function openCfg(v){$('sg').value=v?.g??cfg?.goles??5;$('sp').value=v?.p??cfg?.pen??1;$('sz').value=v?.z??cfg?.size??4;$('sl').value=v?.l??(cfg?.items||[]).map(x=>x.t).join('\n');show('se',false);txt('sr','Apagar todas as marcas');show('sr',!!cfg);tally();$('cfg').showModal()}
+function openCfg(v){$('sg').value=v?.g??cfg?.goles??2;$('sp').value=v?.p??cfg?.lin??6;$('sz').value=v?.z??cfg?.size??4;$('sl').value=v?.l??(cfg?.items||[]).map(x=>x.t).join('\n');show('se',false);txt('sr','Apagar todas as marcas');show('sr',!!cfg);tally();$('cfg').showModal()}
 $('cfgb').onclick=()=>openCfg();$('sx').onclick=()=>$('cfg').close();$('sl').oninput=$('sz').onchange=tally;
 $('sm').onclick=()=>{const a=parse(),q=$('sz').value**2;for(const t of[...EX,...MAIS])if(a.length<q&&!a.some(x=>x.id===hid(t)))a.push({id:hid(t),t});$('sl').value=a.map(x=>x.t).join('\n');tally();show('se',false)};
 $('sh').onclick=()=>{const a=parse();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}$('sl').value=a.map(x=>x.t).join('\n');tally()};
 const save=c=>{put('game/config',c);$('cfg').close()};
 $('sf').onsubmit=e=>{e.preventDefault();const items=parse(),size=+$('sz').value;if(items.length<size**2){txt('se','Faltam previsões para este tamanho. Carrega em «Completar» ou escolhe um cartão mais pequeno.');show('se',true);return}
   const same=cfg&&items.map(x=>x.id).sort().join()===cfg.items.map(x=>x.id).sort().join();
-  save({goles:+$('sg').value,pen:+$('sp').value,size,items,night:cfg?.night||'n'+Date.now().toString(36),prov:!!(cfg?.prov&&same)})};
+  save({goles:+$('sg').value,lin:+$('sp').value,size,items,night:cfg?.night||'n'+Date.now().toString(36),prov:!!(cfg?.prov&&same)})};
 $('sr').onclick=()=>{if($('sr').textContent!=='Apagar mesmo? Carrega outra vez'){txt('sr','Apagar mesmo? Carrega outra vez');return}save({...cfg,items:cfg.items.map(x=>({...x})),night:'n'+Date.now().toString(36)})};
 
 // ---- arranque

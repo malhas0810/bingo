@@ -3,6 +3,7 @@ import { newVapid, send, ub } from './webpush.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const PUSH = /^(web\.push\.apple\.com|[\w-]+\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[\w.-]+\.notify\.windows\.com)$/;
+const SEATS = ['p1', 'p2', 'p3'];
 const str = (s, n) => typeof s === 'string' && s.length > 0 && s.length <= n;
 
 export default {
@@ -47,13 +48,15 @@ export class Sala extends DurableObject {
         if (!old && this.rows('SELECT count(*) n FROM docs')[0].n >= 3000) return json({ error: 'jogo cheio' }, 409);
         this.ctx.storage.sql.exec('INSERT OR REPLACE INTO docs VALUES (?, ?, ?)', d.k, d.r, d.c);
         ok.push({ k: d.k, r: d.r, c: d.c });
-        if (d.push && ['p1', 'p2'].includes(d.push.to) && str(d.push.title, 100) && str(d.push.body, 200)) pushes.push(d.push);
+        // páginas antigas mandam só um lugar, o do outro jogador: o terceiro também recebe
+        const to = !d.push ? [] : Array.isArray(d.push.to) ? SEATS.filter(s => d.push.to.includes(s)) : ['p1', 'p2'].includes(d.push.to) ? [d.push.to, 'p3'] : [];
+        if (to.length && str(d.push.title, 100) && str(d.push.body, 200)) for (const s of to) pushes.push({ to: s, title: d.push.title, body: d.push.body });
       }
       if (ok.length) for (const w of this.ctx.getWebSockets()) try { w.send(JSON.stringify({ docs: ok })); } catch {}
       for (const p of pushes) this.ctx.waitUntil(this.notify(p.to, p.title, p.body));
       return json({ stale });
     }
-    if (!['p1', 'p2'].includes(body.seat)) return json({ error: 'lugar' }, 400);
+    if (!SEATS.includes(body.seat)) return json({ error: 'lugar' }, 400);
     if (op === 'sub') {
       const s = body.sub; let host = '';
       try { const e = new URL(s.endpoint); if (e.protocol === 'https:' || this.env.PUSH_TESTE) host = e.host; if (ub(s.keys.p256dh).length !== 65 || ub(s.keys.auth).length !== 16) host = ''; } catch {}

@@ -30,6 +30,9 @@ h1{font-size:44px;text-align:center}
 #score span{display:block;font-size:21px;font-weight:700;line-height:1.1;overflow-wrap:break-word}
 #g1,#g2{font-size:17px;font-weight:600;line-height:1.15;color:#d3dbd6;margin-top:2px}
 #score>div:last-child{text-align:right}
+#score3{background:#0b0d0c;border-radius:10px;padding:12px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+#score3 span{display:block;font-size:19px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}#score3 span::before{content:"";display:inline-block;width:12px;height:17px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:-2px}
+#score3 b{display:block;font-size:46px;font-weight:800;line-height:1;color:#ffd60a;margin:4px 0}#score3 div div{font-size:17px;color:#d3dbd6}
 #tally{font-size:clamp(44px,15vw,58px);color:#ffd60a;white-space:nowrap}
 #note{background:#0b0d0c;border-radius:10px;padding:10px 15px;text-align:center}
 #grid{display:grid;border:3px solid #fff}
@@ -37,12 +40,12 @@ h1{font-size:44px;text-align:center}
 #grid i{font-style:normal;flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 2px}
 #grid .m i{justify-content:space-between;border-radius:7px;box-shadow:0 4px 0 rgba(0,0,0,.4);padding:5px 3px;font-size:15.5px;font-weight:700;line-height:1.03;transform:rotate(-2.5deg)}
 #grid .m:nth-child(even) i{transform:rotate(2deg)}
-#grid .eu i{background:#ffd60a;color:#15120a}#grid .ele i{background:#d3121f;color:#fff}
+#grid .eu i{background:#ffd60a;color:#15120a}#grid .ele i{background:#d3121f;color:#fff}#grid .tri i{background:#1d5fc4;color:#fff}
 #grid b{font-size:22px;font-weight:800;line-height:1}
 #grid .line{background:#fff3}
 #grid.s5 button{min-height:104px;font-size:15px;padding:2px}#grid.s5 .m i{font-size:14px;padding:4px 1px}#grid.s5 b{font-size:19px}#grid.s3 button{min-height:138px;font-size:21px}#grid.s3 .m i{font-size:20px}#grid.s3 b{font-size:28px}
 #key{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
-#key span{display:flex;align-items:center;gap:8px}#key span::before{content:"";width:16px;height:23px;border-radius:3px;background:var(--c)}
+#key.so{justify-content:center}#key.so span{display:none}#key span{display:flex;align-items:center;gap:8px}#key span::before{content:"";width:16px;height:23px;border-radius:3px;background:var(--c)}
 main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 #v1,#v2{display:flex;flex-direction:column;gap:13px;flex:1}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:2;background:#0b0d0c;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -92,6 +95,7 @@ textarea{min-height:220px;line-height:1.4}
 <div id="note" role="status">A abrir o cartão…</div>
 <div id="v1">
 <div id="score" hidden><div><span id="n1"></span><div id="g1"></div></div><div id="tally" class="big"></div><div><span id="n2"></span><div id="g2"></div></div></div>
+<div id="score3" hidden></div>
 <div id="paper" hidden><div id="grid"></div></div>
 <div id="key" hidden><span style="--c:#ffd60a">Marcaste tu</span><div id="count"></div><span style="--c:#d3121f" id="k2"></span></div>
 <div id="two" hidden><button id="cfgb">Previsões e regras</button><button id="helpb">Convite e avisos</button></div>
@@ -110,16 +114,16 @@ textarea{min-height:220px;line-height:1.4}
 <div class="acts"><button id="cmark">Aconteceu agora</button><a id="cwa" class="btn wa" target="_blank" rel="noopener">Avisar também no WhatsApp</a><button id="cun" class="alt">Tirar a marca</button><button id="cx" class="alt">Fechar</button></div></dialog>
 
 <dialog id="who" class="sheet" aria-labelledby="wt"><h2 id="wt">Quem és tu?</h2><p>É o nome que aparece no telemóvel do outro.</p>
-<form id="wf"><div id="wj"><label for="wl">Tens um convite? Cola aqui o link</label><input id="wl" autocomplete="off" placeholder="Deixa vazio para criares um jogo novo"></div><label for="wn">O teu nome</label><input id="wn" maxlength="16" autocomplete="off" required><p id="we" class="err" hidden></p><div class="acts"><button>Entrar no jogo</button></div></form></dialog>
+<form id="wf"><div id="wj"><label for="wl">Tens um convite? Cola aqui o link</label><input id="wl" autocomplete="off" placeholder="Deixa vazio para criares um jogo novo"></div><label for="wn">O teu nome</label><input id="wn" maxlength="16" autocomplete="off" required><p id="we" class="err" hidden></p><div class="acts"><button id="wb">Entrar no jogo</button></div></form></dialog>
 
 <dialog id="help" class="sheet" aria-labelledby="ht"><h2 id="ht">Convite e avisos</h2>
-<ol><li id="hinv">Manda o convite ao teu amigo. Quem tiver este link entra no jogo, por isso só a ele.<a id="hwa" class="btn wa" target="_blank" rel="noopener">Mandar por WhatsApp</a></li>
+<ol><li id="hinv">Manda um convite a cada amigo. Cada link é de uma só pessoa, por isso não mandes o mesmo a duas.<a id="hwa" class="btn wa" target="_blank" rel="noopener"></a><a id="hwb" class="btn wa" target="_blank" rel="noopener"></a></li>
 <li>Põe o bingo no ecrã principal: no Safari, carrega em Partilhar e depois em «Adicionar ao ecrã principal». Abre em ecrã inteiro. Se lá te pedir um convite, cola o teu link.<button type="button" id="hcopy" class="alt">Copiar o meu link</button></li>
 <li>Abre o bingo pelo ícone novo, volta a este menu e liga os avisos. É preciso para chegarem com o ecrã bloqueado.<button type="button" id="hon">Ligar os avisos</button></li>
 <li>Carrega aqui e bloqueia logo o iPhone. O aviso deve chegar em segundos.<button type="button" id="htest" class="alt">Mandar um aviso de teste</button></li></ol><p id="hmsg" role="status"></p>
-<div class="acts"><button type="button" id="hx" class="alt">Fechar</button></div></dialog>
+<div class="acts"><button type="button" id="hnome" class="alt">Mudar o meu nome</button><button type="button" id="hx" class="alt">Fechar</button></div></dialog>
 
-<dialog id="cfg" class="sheet" aria-labelledby="st"><h2 id="st">Previsões e regras</h2><p>O que mudares aqui muda nos dois telemóveis.</p>
+<dialog id="cfg" class="sheet" aria-labelledby="st"><h2 id="st">Previsões e regras</h2><p>O que mudares aqui muda em todos os telemóveis.</p>
 <form id="sf"><div class="three"><label for="sg">Goles por casa<input id="sg" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sp">Goles por linha<input id="sp" type="number" inputmode="numeric" min="0" max="50" required></label><label for="sz">Tamanho<select id="sz"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label></div>
 <label for="sl">Previsões, uma por linha</label><textarea id="sl" spellcheck="true"></textarea><p id="sc"></p>
 <p id="se" class="err" hidden></p>
@@ -136,7 +140,8 @@ const hora=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+'
 const hid=s=>{let h=5381;for(const c of s.toLowerCase())h=(h*33^c.codePointAt(0))>>>0;return 'c'+h.toString(36)};
 const EX=["Alguém parte um copo", "Perguntam quanto falta para a meia-noite", "Alguém reclama das regras", "Selfie com toda a gente", "Alguém adormece no sofá", "Alguém perde o telemóvel", "Falham as 12 passas", "Aparece um vizinho", "Acaba o gelo", "A mesma música três vezes", "Alguém chora no brinde", "Cai comida no chão", "Ligam à família à meia-noite", "Alguém dança em cima de algo", "Brindam antes do tempo", "Alguém diz “para o ano é que é”"];
 const MAIS=["Alguém entorna a bebida", "Alguém canta aos gritos", "Alguém liga a um ex", "Alguém troca o nome de outra pessoa", "Pedem para baixar a música", "Alguém conta a mesma história duas vezes", "Alguém fica sem bateria", "Alguém diz que não bebe mais", "Alguém come os restos às tantas", "Alguém aparece com roupa trocada", "Alguém pede uma boleia", "Alguém promete ir ao ginásio", "Tiram uma foto desfocada", "Alguém perde o casaco", "Alguém tropeça sozinho"];
-let fumo=[],me,cfg,marks={},players={},acks={},open=null,cur=null,late=false,dead='',armed=false;
+const SEATS=['p1','p2','p3'];
+let fumo=[],me,cfg,marks={},players={},acks={},open=null,cur=null,late=false,dead='',armed=false,muda=false;
 // ---- dados: cada documento tem uma revisão, ganha a maior; previsões e nomes saem daqui cifrados
 let game=ls.get('game',null),store={},dirty={},T=null,ws=null,vapid='',busy=false,again=false,synced=false,had={};
 const save_=()=>{ls.set('s-'+game.j,store);ls.set('d-'+game.j,dirty)};
@@ -165,7 +170,7 @@ async function sync(){
     synced=true;late=false;
     const ks=Object.keys(dirty);
     if(ks.length){const o={},docs=[];for(const p of ks){const v=o[p]=store[p],x={k:word(await sha(game.j+'|d|'+p)),r:v.r,c:await seal(p,v.d)};
-        if(p.startsWith('marks/')&&v.d?.by===me)x.push={to:me==='p1'?'p2':'p1',title:'Bebe '+what(p.slice(p.indexOf('_')+1),closed())+'!',body:'Às '+hora(v.d.at)+'. Abre o bingo para veres porquê.'};docs.push(x)}
+        if(p.startsWith('marks/')&&v.d?.by===me)x.push={to:SEATS.filter(s=>s!==me),title:'Bebe '+what(p.slice(p.indexOf('_')+1),closed())+'!',body:'Às '+hora(v.d.at)+'. Abre o bingo para veres porquê.'};docs.push(x)}
       for(let i=0;i<docs.length;i+=40){const r=await api('docs',{docs:docs.slice(i,i+40)});await take(r.stale)}
       for(const p of ks){had[p]=Math.max(had[p]||0,o[p].r);if(store[p]===o[p])delete dirty[p]}save_()}
   }while(again)}catch(e){late=true;again=false}
@@ -181,7 +186,10 @@ const lines=()=>{const n=cfg.size,r=[...Array(n).keys()],L=[];for(const a of r){
 // uma linha pertence a quem marcou a última casa dela
 const closed=()=>{const it=cards(),res={};for(const L of lines()){const ms=L.map(i=>({c:it[i].id,m:mk(it[i].id)}));if(ms.some(x=>!x.m))continue;ms.sort((a,b)=>a.m.at-b.m.at||(a.c<b.c?-1:1));const c=ms.at(-1).c;(res[c]=res[c]||[]).push(L)}return res};
 const pen=(cl,c)=>(cl[c]?.length||0)*cfg.lin;
-const other=()=>Object.entries(players).filter(([i])=>i!==me).sort((a,b)=>b[1].at-a[1].at)[0];
+const others=()=>SEATS.filter(i=>i!==me&&players[i]);
+const cor=i=>i===me?'eu':others().indexOf(i)===1?'tri':'ele',COR={eu:'#ffd60a',ele:'#d3121f',tri:'#1d5fc4'};
+// bebem todos menos quem marcou; quem entrou a meio não bebe pelo que já estava marcado
+const bebe=(i,m)=>i!==m.by&&!!players[i]&&m.at>=players[i].at;
 const nm=i=>players[i]?.name||'O outro';
 const seen=(who,c,m)=>acks[who]?.[key(c)]===m.at;
 const what=(c,cl)=>(g=>g?pl(g,'gole'):'desta vez nada')(cfg.goles+pen(cl,c));
@@ -194,22 +202,23 @@ function status(){
   txt('note',t);show('note',!!t);
 }
 function render(){
-  if($('who').open&&game&&players[me])$('who').close();status();const ok=!!cfg;show('tabs',!!game);smoke();
-  show('paper',ok);show('score',ok);show('key',ok);show('title',!ok);show('two',ok);if(!ok)return;
+  if($('who').open&&!muda&&game&&players[me])$('who').close();status();const ok=!!cfg;show('tabs',!!game);smoke();
+  const tres=others().length>1;show('paper',ok);show('score',ok&&!tres);show('score3',ok&&tres);show('key',ok);show('title',!ok);show('two',ok);if(!ok)return;
   const it=cards(),cl=closed(),inl=new Set(Object.values(cl).flat(2)),g=$('grid');
   g.className='s'+cfg.size;g.style.gridTemplateColumns=`repeat(${cfg.size},minmax(0,1fr))`;
   while(g.children.length>it.length)g.lastChild.remove();
   while(g.children.length<it.length){const b=document.createElement('button');const i=document.createElement('i');i.append(document.createElement('span'),document.createElement('b'));b.append(i);b.onclick=()=>openCell(b.dataset.c);g.append(b)}
-  it.forEach((x,i)=>{const b=g.children[i],m=mk(x.id);b.dataset.c=x.id;b.className=(m?'m '+(m.by===me?'eu':'ele'):'')+(inl.has(i)?' line':'');const[s,k]=b.firstChild.children;s.textContent=x.t;k.textContent=m?hora(m.at):'';k.hidden=!m;b.setAttribute('aria-label',x.t+(m?', marcada por '+(m.by===me?'ti':nm(m.by))+' às '+hora(m.at):', por marcar'))});
+  it.forEach((x,i)=>{const b=g.children[i],m=mk(x.id);b.dataset.c=x.id;b.className=(m?'m '+cor(m.by):'')+(inl.has(i)?' line':'');const[s,k]=b.firstChild.children;s.textContent=x.t;k.textContent=m?hora(m.at):'';k.hidden=!m;b.setAttribute('aria-label',x.t+(m?', marcada por '+(m.by===me?'ti':nm(m.by))+' às '+hora(m.at):', por marcar'))});
   const n=it.map(x=>mk(x.id)).filter(Boolean),a=n.filter(m=>m.by===me).length;txt('count',n.length+' de '+it.length);txt('tally',a+' : '+(n.length-a));
-  const o=other(),tot=who=>{let g=0;for(const x of it){const m=mk(x.id);if(m&&m.by!==who&&seen(who,x.id,m)){g+=cfg.goles+pen(cl,x.id)}}return pl(g,'gole')};
-  txt('n1','Tu');txt('g1',tot(me));txt('n2',o?o[1].name:'O outro');txt('g2',o?tot(o[0]):'Ainda não entrou');txt('k2','Marcou '+(o?o[1].name:'o outro'));
+  const o=others()[0],tot=who=>{let g=0;for(const x of it){const m=mk(x.id);if(m&&bebe(who,m)&&seen(who,x.id,m)){g+=cfg.goles+pen(cl,x.id)}}return pl(g,'gole')};
+  txt('n1','Tu');txt('g1',tot(me));txt('n2',o?nm(o):'O outro');txt('g2',o?tot(o):'Ainda não entrou');txt('k2','Marcou '+(o?nm(o):'o outro'));
+  $('key').className=tres?'so':'';if(tres)$('score3').replaceChildren(...[me,...others()].map(i=>{const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('b'),t=document.createElement('div');s.style.setProperty('--c',COR[cor(i)]);s.textContent=i===me?'Tu':nm(i);b.textContent=n.filter(m=>m.by===i).length;t.textContent=tot(i);d.append(s,b,t);return d}));
   if(open)drawCell();
   nextAlert(cl);
 }
 function nextAlert(cl){
   if(!me||!cfg||!players[me])return;
-  const q=cards().map(x=>({x,m:mk(x.id)})).filter(({x,m})=>m&&!m.wait&&m.by!==me&&!seen(me,x.id,m)).sort((a,b)=>a.m.at-b.m.at),d=$('alert');
+  const q=cards().map(x=>({x,m:mk(x.id)})).filter(({x,m})=>m&&!m.wait&&bebe(me,m)&&!seen(me,x.id,m)).sort((a,b)=>a.m.at-b.m.at),d=$('alert');
   if(!q.length){cur=null;if(d.open)d.close();return}
   const {x,m}=q[0],p=pen(cl,x.id),n=cl[x.id]?.length||0;
   txt('awho',nm(m.by)+' marcou às '+hora(m.at));txt('awhat',x.t);txt('agol',cfg.goles+p?pl(cfg.goles+p,'gole'):'');
@@ -224,14 +233,15 @@ addEventListener('pointerup',()=>{try{ac??=new (window.AudioContext||webkitAudio
 function openCell(c){open=c;txt('cun','Tirar a marca');armed=false;drawCell();$('cell').showModal()}
 function drawCell(){
   const x=cards().find(x=>x.id===open);if(!x){$('cell').close();return}
-  const m=mk(open),cl=closed(),o=other(),on=o?o[1].name:'o outro';
+  const m=mk(open),cl=closed(),os=others(),e=l=>l.map(nm).join(' e '),q=m?os.filter(i=>bebe(i,m)):os,on=(q.length?e(q):'o outro')+(q.length>1?' bebem ':' bebe '),cada=q.length>1?' cada um':'';
   txt('ct',x.t);
   show('cmark',!m);show('cun',!!m);show('cwa',!!m&&m.by===me);
-  if(!m){txt('ci','Se marcares, fica a hora e '+on+' bebe '+pl(cfg.goles,'gole')+'. Se fechar uma linha, são mais '+cfg.lin+'.');return}
+  if(!m){txt('ci','Se marcares, fica a hora e '+on+pl(cfg.goles,'gole')+cada+'. Se fechar uma linha, são mais '+cfg.lin+'.');return}
   const w=what(open,cl);
-  if(m.by===me){txt('ci','Marcaste às '+hora(m.at)+'. '+on+' bebe '+w+'. '+(m.wait?'Ainda está por enviar.':o&&seen(o[0],open,m)?'Já bebeu.':'Ainda não viu o aviso.'));
+  if(m.by===me){const ja=q.filter(i=>seen(i,open,m)),f=q.filter(i=>!seen(i,open,m));
+    txt('ci','Marcaste às '+hora(m.at)+'. '+on+w+cada+'. '+(m.wait?'Ainda está por enviar.':q.length<2?(ja.length?'Já bebeu.':'Ainda não viu o aviso.'):!f.length?'Já beberam os dois.':ja.length?e(ja)+' já bebeu, falta '+e(f)+'.':'Ainda não viram o aviso.'));
     $('cwa').href='https://wa.me/?text='+encodeURIComponent('BEBE! '+w+'.\n«'+x.t+'» às '+hora(m.at))}
-  else txt('ci',nm(m.by)+' marcou às '+hora(m.at)+'. Tu bebes '+w+'.');
+  else txt('ci',nm(m.by)+' marcou às '+hora(m.at)+'. '+(bebe(me,m)?'Tu bebes '+w+(m.at&&q.length?' e '+e(q)+' também':'')+'.':'Foi antes de entrares, não bebes.'));
 }
 $('cell').addEventListener('close',()=>open=null);$('cx').onclick=()=>$('cell').close();
 $('cmark').onclick=()=>{const k=key(open);if(!marks[k]){const at=Date.now();put('marks/'+k,{by:me,at})}};
@@ -264,7 +274,7 @@ $('fadd').onclick=()=>{const l=fumo.at(-1),t=Date.now();
   if(l&&l.by!==me&&t-l.at<180000&&t>fc){fc=t+6000;txt('fadd',nm(l.by)+' já contou às '+hora(l.at)+'. Contar outra?');setTimeout(smoke,6100);return}
   fc=0;try{navigator.vibrate?.(40)}catch{}put('fumo/'+word(crypto.getRandomValues(new Uint8Array(12))),{by:me,at:t})};
 $('fun').onclick=()=>{const m=mine();if(m)put('fumo/'+m.id,null)};
-$('fz').onclick=()=>{const t=Date.now();if(t>fzc){fzc=t+6000;txt('fz','Apagar as '+fumo.length+' nos dois telemóveis? Carrega outra vez');setTimeout(smoke,6100);return}fzc=0;puts(fumo.map(x=>'fumo/'+x.id),null)};
+$('fz').onclick=()=>{const t=Date.now();if(t>fzc){fzc=t+6000;txt('fz','Apagar as '+fumo.length+' em todos os telemóveis? Carrega outra vez');setTimeout(smoke,6100);return}fzc=0;puts(fumo.map(x=>'fumo/'+x.id),null)};
 const tab=n=>{show('v1',n===1);show('v2',n===2);for(const i of[1,2])i===n?$('t'+i).setAttribute('aria-current','page'):$('t'+i).removeAttribute('aria-current');scrollTo(0,0)};
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);setInterval(smoke,20000);
 
@@ -274,16 +284,17 @@ $('aok').onclick=()=>{if(cur)put('acks/'+me,{seen:{...(acks[me]||{}),[key(cur.c)
 
 // ---- nome
 $('who').addEventListener('cancel',e=>e.preventDefault());
-const invite=s=>{const m=/#j=([\w-]{22})&p=([12])/.exec(s||'');return m?{j:m[1],p:'p'+m[2]}:null};
+const invite=s=>{const m=/#j=([\w-]{22})&p=([123])/.exec(s||'');return m?{j:m[1],p:'p'+m[2]}:null};
 $('wf').onsubmit=async e=>{e.preventDefault();const name=$('wn').value.trim();if(!name)return;const l=$('wl').value.trim();
   if(!game&&l&&!invite(l)){txt('we','Esse link não é um convite do bingo. Copia-o inteiro.');show('we',true);return}
   const novo=!game&&!l;if(!game)await enter(novo?{j:b64(crypto.getRandomValues(new Uint8Array(16))),p:'p1'}:invite(l));
   if(novo)put('game/config',{goles:2,lin:6,size:4,items:EX.map(t=>({id:hid(t),t})),night:'n'+Date.now().toString(36),prov:true});
-  put('players/'+me,{name,at:Date.now()});$('who').close();help()};
+  const m=muda;muda=false;put('players/'+me,{name,at:players[me]?.at||Date.now()});$('who').close();if(!m)help()};
+$('hnome').onclick=()=>{muda=true;$('wn').value=players[me]?.name||'';txt('wb','Guardar');$('help').close();$('who').showModal()};
 
 // ---- convite e avisos
 const url=p=>location.origin+location.pathname+'#j='+game.j+'&p='+p;
-function help(){show('hinv',me==='p1');txt('hmsg','');txt('hon',ligado()?'Avisos ligados':'Ligar os avisos');$('hwa').href='https://wa.me/?text='+encodeURIComponent('Entra no nosso bingo da passagem de ano: '+url(2));$('help').showModal()}
+function help(){show('hinv',me==='p1');txt('hmsg','');txt('hon',ligado()?'Avisos ligados':'Ligar os avisos');for(const[a,p]of[['hwa',2],['hwb',3]]){const j=players['p'+p]?.name;txt(a,j?'Mandar outra vez a '+j:'Convidar '+(p===2?'o segundo':'o terceiro')+' por WhatsApp');$(a).classList.toggle('alt',!!j);$(a).classList.toggle('wa',!j);$(a).href='https://wa.me/?text='+encodeURIComponent('Entra no nosso bingo da passagem de ano: '+url(p))}$('help').showModal()}
 $('helpb').onclick=help;$('hx').onclick=()=>$('help').close();
 $('hcopy').onclick=async()=>{try{await navigator.clipboard.writeText(url(me[1]));txt('hcopy','Copiado. Não o mandes a ninguém')}catch{txt('hmsg','Copia o link da barra do Safari.')}};
 const ligado=()=>ls.get('sub',null)===game.j+me&&window.Notification?.permission==='granted';
